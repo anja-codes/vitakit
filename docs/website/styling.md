@@ -11,12 +11,38 @@ structure and class names; how they look is decided there.
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Lora", ui-serif, Georgia, serif;
   --color-primary: oklch(48% 0.13 250);
+  --color-ink: var(--color-neutral-900);
+  --color-muted: var(--color-neutral-600);
+  /* … */
 }
 ```
 
-`--color-primary` changes the links; `--font-sans` changes the default text font.
-`--font-serif` only affects elements using `font-serif`; the scaffold does not use
-that class by default.
+The layout, the pages and the rules below use only these tokens for colour and
+width: change a token, and everything using it follows. Tailwind turns each into
+utilities, so `--color-muted` gives `text-muted`, `bg-muted` and `border-muted`,
+and `--container-content` gives `max-w-content`.
+
+| Token | Utility | What it colours or sizes |
+|---|---|---|
+| `--color-primary` | `text-primary` | links |
+| `--color-ink` | `text-ink` | body text |
+| `--color-muted` | `text-muted` | secondary text: entry details, notes, subtitles, the footer |
+| `--color-subtle` | `text-subtle` | dates, figure captions |
+| `--color-faint` | `text-faint` | the least important text, such as the footer credit |
+| `--color-paper` | `bg-paper` | the page and the mobile menu |
+| `--color-paper-muted` | `bg-paper-muted` | code, badges, hovered menu items |
+| `--color-paper-hover` | `bg-paper-hover` | hovered badges |
+| `--color-overlay` | `bg-overlay` | behind the open mobile menu |
+| `--color-pale` | `border-pale` | borders: header, footer, tables, quotes |
+| `--color-pale-subtle` | `divide-pale-subtle` | dividers between entries |
+| `--container-content` | `max-w-content` | the width of the header, the content and the footer |
+| `--font-sans` | `font-sans` | the default text font |
+| `--font-serif` | `font-serif` | elements using `font-serif`; the scaffold does not use it by default |
+
+When you add markup of your own, use these utilities rather than fixed colours
+such as `text-neutral-600`, so it follows the tokens too. Projects created
+with an earlier vitakit have only the font and `--color-primary` tokens: their
+files keep working unchanged.
 
 Below that, the same file styles the classes vitakit components emit. They are yours
 to restyle; the components only provide structure.

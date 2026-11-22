@@ -113,16 +113,22 @@ come back to that in [chapter 5](./own-section.md#a-page-for-it).
 
 ## The design
 
-Colours and fonts are set at the top of `app/assets/css/main.css`:
+Colours, fonts and the width of the page are set at the top of
+`app/assets/css/main.css`:
 
 ```css
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --color-primary: oklch(48% 0.13 250);
+  --color-ink: var(--color-neutral-900);
+  --color-muted: var(--color-neutral-600);
+  /* … */
 }
 ```
 
-Change `--color-primary` for the colour of links, `--font-sans` for the text.
+Change `--color-primary` for the colour of links, `--font-sans` for the text,
+`--color-ink` and `--color-muted` for the text colours. The layout, the pages
+and the rest of the file use these tokens, so one change reaches every place.
 The rest of the file styles vitakit's elements, and is yours to change: see
 [styling](../../website/styling.md).
 

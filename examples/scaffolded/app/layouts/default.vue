@@ -72,8 +72,8 @@ onBeforeUnmount(() => {
       <!-- Shows content problems while developing; a build fails on them instead. -->
       <VitaIssues />
 
-      <header class="border-b border-neutral-200">
-        <div class="mx-auto flex max-w-3xl items-center gap-x-6 px-4 py-6">
+      <header class="border-b border-pale">
+        <div class="mx-auto flex max-w-content items-center gap-x-6 px-4 py-6">
           <NuxtLink to="/" class="text-lg font-semibold no-underline">
             {{ profile.name }}
           </NuxtLink>
@@ -94,7 +94,7 @@ onBeforeUnmount(() => {
           <button
             ref="menuButton"
             type="button"
-            class="-mr-2 ml-auto rounded p-2 text-neutral-700 hover:bg-neutral-100 lg:hidden"
+            class="-mr-2 ml-auto rounded p-2 text-muted hover:bg-paper-muted lg:hidden"
             aria-controls="mobile-menu"
             :aria-expanded="menuOpen"
             @click="openMenu"
@@ -107,14 +107,14 @@ onBeforeUnmount(() => {
         </div>
       </header>
 
-      <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-10">
+      <main class="mx-auto w-full max-w-content flex-1 px-4 py-10">
         <slot />
       </main>
 
-      <footer class="border-t border-neutral-200">
-        <div class="mx-auto flex max-w-3xl flex-wrap items-baseline gap-2 px-4 py-6 text-sm text-neutral-600">
+      <footer class="border-t border-pale">
+        <div class="mx-auto flex max-w-content flex-wrap items-baseline gap-2 px-4 py-6 text-sm text-muted">
           <p>&copy; {{ new Date().getFullYear() }} {{ profile.name }}</p>
-          <VitaMarkdown class="ml-auto text-xs text-neutral-400" :html="profile.footerHtml" />
+          <VitaMarkdown class="ml-auto text-xs text-faint" :html="profile.footerHtml" />
         </div>
       </footer>
     </div>
@@ -129,7 +129,7 @@ onBeforeUnmount(() => {
       >
         <div
           v-if="menuOpen"
-          class="fixed inset-0 z-40 bg-neutral-900/40 lg:hidden"
+          class="fixed inset-0 z-40 bg-overlay lg:hidden"
           aria-hidden="true"
           @click="closeMenu"
         />
@@ -144,17 +144,17 @@ onBeforeUnmount(() => {
         <div
           v-if="menuOpen"
           id="mobile-menu"
-          class="fixed inset-y-0 right-0 z-50 flex w-full max-w-xs flex-col overflow-y-auto bg-white shadow-xl lg:hidden"
+          class="fixed inset-y-0 right-0 z-50 flex w-full max-w-xs flex-col overflow-y-auto bg-paper shadow-xl lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Menu"
         >
-          <div class="flex items-center justify-between border-b border-neutral-200 px-4 py-6">
+          <div class="flex items-center justify-between border-b border-pale px-4 py-6">
             <span class="text-lg font-semibold">{{ profile.name }}</span>
             <button
               ref="closeButton"
               type="button"
-              class="-mr-2 rounded p-2 text-neutral-700 hover:bg-neutral-100"
+              class="-mr-2 rounded p-2 text-muted hover:bg-paper-muted"
               @click="closeMenu"
             >
               <span class="sr-only">Close menu</span>
@@ -169,7 +169,7 @@ onBeforeUnmount(() => {
               v-for="item in profile.nav"
               :key="item.url"
               :to="item.url"
-              class="rounded px-2 py-3 text-base no-underline hover:bg-neutral-100"
+              class="rounded px-2 py-3 text-base no-underline hover:bg-paper-muted"
               active-class="font-semibold"
               @click="closeMenu"
             >

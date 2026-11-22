@@ -50,7 +50,12 @@ describe('index', () => {
   ])('shows the name and %s', async (_case, fields, expected) => {
     const { html } = await render('index', { 'content/profile.yml': `name: Jane Doe\n${fields}` })
     expect(elements(html, 'h1').map(textOf)).toEqual(['Jane Doe'])
-    expect(elements(html, 'p').filter(node => String(node.properties.className).includes('text-neutral-600')).map(textOf)).toEqual(expected)
+    // The line under the name: the header's paragraphs, as these profiles have no email.
+    const lines: Element[] = []
+    visit(elements(html, 'header')[0]!, 'element', (node) => {
+      if (node.tagName === 'p') lines.push(node)
+    })
+    expect(lines.map(textOf)).toEqual(expected)
     expect(elements(html, 'a').map(node => node.properties.href)).toEqual(fields.includes('url') ? ['https://example.org/'] : [])
   })
 

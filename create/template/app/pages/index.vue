@@ -26,13 +26,13 @@ useHead({
         alt=""
         width="128"
         height="128"
-        class="size-32 shrink-0 rounded-full object-cover ring-1 ring-neutral-200"
+        class="size-32 shrink-0 rounded-full object-cover ring-1 ring-pale"
       >
       <div>
         <h1 class="text-3xl font-semibold">
           {{ profile.name }}
         </h1>
-        <p v-if="profile.title || profile.affiliation" class="text-neutral-600">
+        <p v-if="profile.title || profile.affiliation" class="text-muted">
           {{ profile.title }}
           <template v-if="profile.title && profile.affiliation"> · </template>
           <template v-if="profile.affiliation">
