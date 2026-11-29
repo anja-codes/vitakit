@@ -2,6 +2,7 @@
  * The Nuxt module's setup, against a stand-in Nuxt: how content is loaded, and
  * how development reacts to edits and to component overrides.
  */
+import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Nuxt } from '@nuxt/schema'
@@ -13,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   loadContent: vi.fn(async () => ({ pages: [{ route: '/research/' }], publications: {}, issues: [] })),
   addPrerenderRoutes: vi.fn(),
   addTemplate: vi.fn(),
+  installModule: vi.fn(async (_module: unknown, _options: Record<string, any>) => {}),
   updateTemplates: vi.fn(async () => {}),
 }))
 vi.mock('../src/content', () => ({ loadContent: mocks.loadContent }))
@@ -24,8 +26,10 @@ vi.mock('@nuxt/kit', () => ({
   addPrerenderRoutes: mocks.addPrerenderRoutes,
   addTemplate: mocks.addTemplate,
   addTypeTemplate: vi.fn(),
+  installModule: mocks.installModule,
   updateTemplates: mocks.updateTemplates,
 }))
+vi.mock('@nuxt/icon', () => ({ default: { name: '@nuxt/icon' } }))
 
 const packagedDir = fileURLToPath(new URL('../src/runtime/components', import.meta.url))
 type Component = { pascalName: string, filePath: string }
@@ -35,14 +39,14 @@ const DATE = local('/project/app/components/VitaDate.vue')
 const ENTRY = local('/project/app/components/VitaEntry.vue', 'VitaEntry')
 
 /** Run the module's setup against a stand-in Nuxt that records hooks. */
-async function setup({ rootDir = '/project', srcDir = '/project/app', dev = true, options = {} as Record<string, unknown> } = {}) {
+async function setup({ rootDir = '/project', srcDir = '/project/app', dev = true, options = {} as Record<string, unknown>, icon = undefined as Record<string, unknown> | undefined } = {}) {
   const hooks = new Map<string, ((...args: unknown[]) => unknown)[]>()
   const restart = vi.fn()
   const emit = async (name: string, ...args: unknown[]) => {
     for (const handler of hooks.get(name) ?? []) await handler(...args)
   }
   const nuxt = {
-    options: { rootDir, srcDir, dev, buildDir: '/project/.nuxt', app: { baseURL: '/sub/' }, alias: {}, css: [], build: { transpile: [] }, watch: [] },
+    options: { rootDir, srcDir, dev, buildDir: '/project/.nuxt', app: { baseURL: '/sub/' }, alias: {}, css: [], build: { transpile: [] }, watch: [], ...icon ? { icon } : {} },
     hook: (name: string, handler: (...args: unknown[]) => unknown) => hooks.set(name, [...hooks.get(name) ?? [], handler]),
     callHook: async (name: string) => name === 'restart' ? restart() : undefined,
   }
@@ -190,5 +194,29 @@ describe('the layout', () => {
     await app.watch('change', '/project/content/talks.yml')
     expect(written().issues).toEqual([issue])
     error.mockRestore()
+  })
+})
+
+describe('the icons', () => {
+  const VITAKIT_ICONS = Object.keys(JSON.parse(readFileSync(new URL('../src/runtime/icons.json', import.meta.url), 'utf8')).icons).map(name => `vitakit:${name}`)
+
+  it('are vitakit\'s own collection, bundled, and nothing is ever fetched', async () => {
+    await setup({ dev: false })
+    expect(mocks.installModule).toHaveBeenCalledOnce()
+    const [module, options] = mocks.installModule.mock.calls[0]!
+    expect(module).toEqual({ name: '@nuxt/icon' })
+    expect(options).toMatchObject({ provider: 'none', fallbackToApi: false, serverBundle: false })
+    expect(options.customCollections).toEqual([expect.objectContaining({ prefix: 'vitakit' })])
+    expect(options.clientBundle.icons).toEqual(VITAKIT_ICONS)
+    expect(VITAKIT_ICONS).toContain('vitakit:orcid')
+  })
+
+  it('keep a project\'s own icon settings, and add to its collections and bundle', async () => {
+    const mine = { prefix: 'mine', icons: {} }
+    await setup({ dev: false, icon: { provider: 'iconify', customCollections: [mine], clientBundle: { icons: ['mine:a'], scan: true } } })
+    const options = mocks.installModule.mock.calls[0]![1]
+    expect(options.provider).toBe('iconify')
+    expect(options.customCollections).toEqual([mine, expect.objectContaining({ prefix: 'vitakit' })])
+    expect(options.clientBundle).toEqual({ scan: true, icons: ['mine:a', ...VITAKIT_ICONS] })
   })
 })

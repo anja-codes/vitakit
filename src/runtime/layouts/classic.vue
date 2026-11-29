@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * The layout "classic": the name and the menu in a header, the page below,
- * a footer; on small screens the menu opens from the side.
+ * a footer with the profile's links as icons; on small screens the menu opens
+ * from the side.
  *
  * Used as the site's default layout unless the project has its own
  * `app/layouts/default.vue`; `vitakit eject layout` writes this file there.
@@ -122,9 +123,11 @@ onBeforeUnmount(() => {
       </main>
 
       <footer class="border-t border-pale">
-        <div class="mx-auto flex max-w-content flex-wrap items-baseline gap-2 px-4 py-6 text-sm text-muted">
+        <!-- Centred on small screens; on wider ones, the credit goes to the right. -->
+        <div class="mx-auto flex max-w-content flex-wrap items-center justify-center gap-x-6 gap-y-3 px-4 py-6 text-center text-sm text-muted sm:justify-start sm:text-left">
           <p>&copy; {{ new Date().getFullYear() }} {{ profile.name }}</p>
-          <VitaMarkdown class="ml-auto text-xs text-faint" :html="profile.footerHtml" />
+          <VitaSocials class="justify-center sm:justify-start" />
+          <VitaMarkdown class="text-xs text-faint sm:ml-auto" :html="profile.footerHtml" />
         </div>
       </footer>
     </div>

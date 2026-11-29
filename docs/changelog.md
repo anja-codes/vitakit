@@ -26,6 +26,18 @@ notes are on [GitHub](https://github.com/anja-codes/vitakit/releases).
   keeps `classic` meanwhile; a build fails on it.
 - The problem banner and the terminal say "problems" rather than "content
   problems", as they also list problems in vitakit's settings.
+- The links in `content/profile.yml` are icons on the website: the `classic`
+  layout shows them in its footer. vitakit recognizes ORCID, Google Scholar,
+  arXiv, GitHub, LinkedIn and more by their address; `icon:` names one for
+  any other address, e.g. `icon: mastodon`, or an SVG of your own in
+  `public/`. The icons are bundled with the site, never fetched. A link no
+  longer needs a label, and `visibility: cv` or `private` keeps it off the
+  website, as for entries. The PDF shows links as before. See
+  [links](./content/profile-and-pages.md#links).
+- New components: `VitaProfile` (portrait, name, title, email), which new
+  projects' home page uses, `VitaSocials` (the links as icons) and `VitaIcon`.
+  Existing projects keep their home page; their `app/layouts/default.vue`
+  shows no icons until it uses `<VitaSocials />`.
 - Existing projects do not change: their `main.css` and
   `app/layouts/default.vue` are their own, as if ejected, and win over
   vitakit's. To use vitakit's theme instead, replace the styles in `main.css`

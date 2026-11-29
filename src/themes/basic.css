@@ -88,6 +88,53 @@ a {
 .vita-links {
   @apply flex flex-wrap gap-x-4 gap-y-1;
 }
+
+/* Icons take the colour of their text, at its size; an SVG of the project's
+   is drawn as a mask, so it is coloured the same way. */
+.vita-icon {
+  @apply inline-block size-[1em] shrink-0;
+}
+.vita-icon--file {
+  background-color: currentColor;
+  mask: var(--vita-icon) center / contain no-repeat;
+}
+
+/* The profile's links as icons; the names are there for screen readers. */
+.vita-socials {
+  @apply flex flex-wrap items-center gap-3;
+}
+/* A block, not inline: no line box around the icon, so it is centred with
+   the text beside it rather than sitting on a baseline. */
+.vita-socials__link {
+  @apply flex text-muted no-underline hover:text-primary;
+}
+.vita-socials .vita-icon {
+  @apply size-5;
+}
+.vita-socials__name {
+  @apply sr-only;
+}
+
+/* Who you are, at the top of the home page. */
+.vita-profile {
+  @apply flex flex-wrap items-start gap-6 sm:flex-nowrap;
+}
+.vita-profile__avatar {
+  @apply size-32 shrink-0 rounded-full object-cover ring-1 ring-pale;
+}
+.vita-profile__name {
+  @apply text-3xl font-semibold;
+}
+.vita-profile__role {
+  @apply text-muted;
+}
+.vita-profile__email {
+  @apply mt-1 text-sm;
+}
+/* The links, when a page shows them here too: <VitaProfile><VitaSocials /></VitaProfile>. */
+.vita-profile__text > .vita-socials {
+  @apply mt-3;
+}
 .vita-publications__group + .vita-publications__group {
   @apply mt-8;
 }

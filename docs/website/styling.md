@@ -73,6 +73,9 @@ below the import:
 | `vita-entry`, `vita-entry__date`, `vita-entry__title`, `vita-entry__meta`, `vita-entry__note` | one row of a section |
 | `vita-section` | the list wrapping entries |
 | `vita-date`, `vita-links` | a formatted date, a row of links |
+| `vita-profile`, `vita-profile__avatar`, `vita-profile__name`, `vita-profile__role`, `vita-profile__email` | who you are, at the top of the home page |
+| `vita-socials`, `vita-socials__link`, `vita-socials__name` | the profile's links as icons; the names are only for screen readers unless you show them |
+| `vita-icon` | an icon, in the colour and at the size of its text |
 | `vita-publications__title`, `vita-publications__group`, `vita-publications__heading`, `vita-bib`, `vita-badge` | a [publication list](./publications.md#classes) |
 | `vita-prose` | rendered Markdown |
 | `vita-issues` | the development-only problem banner |
@@ -120,7 +123,7 @@ export default defineNuxtConfig({
 
 | Layout | Looks |
 |---|---|
-| `classic` | name and menu in a header above the page, a footer below; on small screens the menu opens from the side |
+| `classic` | name and menu in a header above the page; a footer with your [links](../content/profile-and-pages.md#links) as icons; on small screens the menu opens from the side |
 
 Without `layout`, the site uses `classic`. While `pnpm dev` runs, saving
 `nuxt.config.ts` restarts it by itself, so reload the page to see the new

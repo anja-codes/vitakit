@@ -7,6 +7,7 @@
  *   - a broken file fails `nuxt generate`, but only *reports* during `nuxt dev`
  *   - `useVitakit()` is a plain typed object, not a fetch
  *   - the site's layout is a packaged one unless the project has its own
+ *   - the profile's icons are bundled with the site, never fetched
  */
 import {
   addComponentsDir,
@@ -16,8 +17,11 @@ import {
   addTypeTemplate,
   createResolver,
   defineNuxtModule,
+  installModule,
   updateTemplates,
 } from '@nuxt/kit'
+import icon, { type ModuleOptions as IconOptions } from '@nuxt/icon'
+import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import type { NuxtModule } from '@nuxt/schema'
 import { loadContent } from './content'
@@ -155,6 +159,28 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 
     addImportsDir(resolver.resolve('./runtime/composables'))
     await addComponentsDir({ path: resolver.resolve('./runtime/components'), prefix: 'Vita', pathPrefix: false })
+
+    // The profile's icons (`VitaIcon`) are vitakit's own collection, bundled
+    // into the site: no icon is ever fetched, from the Iconify API or anywhere
+    // else. A project's own `icon` settings are kept; vitakit's collection is
+    // added to them.
+    const collection = JSON.parse(await readFile(resolver.resolve('./runtime/icons.json'), 'utf8')) as NonNullable<IconOptions['customCollections']>[number] & { prefix: string, icons: Record<string, unknown> }
+    const own: IconOptions = (nuxt.options as { icon?: IconOptions }).icon ?? {}
+    await installModule(icon, {
+      provider: 'none',
+      fallbackToApi: false,
+      serverBundle: false,
+      ...own,
+      customCollections: [...own.customCollections ?? [], collection],
+      clientBundle: {
+        ...own.clientBundle,
+        icons: [...own.clientBundle?.icons ?? [], ...Object.keys(collection.icons).map(name => `${collection.prefix}:${name}`)],
+      },
+    }, nuxt)
+    // VitaIcon imports @nuxt/icon's component itself, so it does not depend on
+    // the name a project gives `<Icon>`; bundled with the app like vitakit's
+    // runtime, because it imports the app's own build files.
+    nuxt.options.build.transpile.push('@nuxt/icon')
 
     // The packaged layout is the default one unless the project has a layout
     // of that name. Decided whenever Nuxt assembles the app, so creating or

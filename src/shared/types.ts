@@ -61,6 +61,22 @@ export interface Link extends Linked {
   url: string
 }
 
+/** One of the links in the profile, with its label and icon resolved. */
+export interface ProfileLink extends Link {
+  /**
+   * What the link is called where only its icon shows: the label as written,
+   * else the platform (`ORCID`), else the address. `label` is its text.
+   */
+  name: string
+  /**
+   * An icon of vitakit's (`{ name: 'github' }`), or an SVG of the project's
+   * (`{ src: '/icons/sky.svg' }`, with the site's base URL).
+   */
+  icon: { name: string } | { src: string }
+  /** The website only ever gets `public` links; the PDF filters by its document. */
+  visibility: Visibility
+}
+
 /** Fields every section entry has, whatever else its schema adds. */
 export interface EntryBase {
   /** Stable identity for `v-for` keys: the source file plus the index. */
@@ -146,7 +162,7 @@ export interface Profile {
   title?: string
   affiliation?: Linked
   email?: string
-  links: Link[]
+  links: ProfileLink[]
   /** Short plain-text description used for page metadata, not rendered. */
   summary?: string
   /**

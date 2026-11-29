@@ -55,7 +55,7 @@ export async function renderScaffold(
   }
 
   const app = createSSRApp(await component(`${directory}/app/pages/${page}.vue`))
-  for (const name of ['VitaDate', 'VitaEntry', 'VitaLinks', 'VitaMarkdown', 'VitaSection', 'VitaPublication', 'VitaPublications']) {
+  for (const name of ['VitaDate', 'VitaEntry', 'VitaLinks', 'VitaMarkdown', 'VitaProfile', 'VitaSection', 'VitaPublication', 'VitaPublications']) {
     app.component(name, await component(`src/runtime/components/${name}.vue`))
   }
   app.component('NuxtLink', defineComponent({
