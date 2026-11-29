@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { diff } from '../src/cli/plan'
 import { cli } from './support/cli'
-import { emptyDirectory, exampleProject as project } from './support/example'
+import { emptyDirectory, exampleProject as project, readProjectFile as read } from './support/example'
 
 describe('the diff of a planned edit', () => {
   it('shows each change with its context, not everything between two of them', () => {
@@ -283,5 +283,111 @@ describe('eject', () => {
   it('points section-specific requests to customize', async () => {
     const result = await cli(['eject', 'talks.eta'], { cwd: root })
     expect(result.err).toMatch(/cannot be ejected.*customize talks/s)
+  })
+})
+
+describe('theme and layout', () => {
+  const THEME = join(process.cwd(), 'src/themes/basic.css')
+  const PACKAGED_LAYOUT = join(process.cwd(), 'src/runtime/layouts/classic.vue')
+  const THEME_IMPORT = '@import "@anja.codes/vitakit/themes/basic.css";'
+  const OWN_LAYOUT = '<template>\n  <main><slot /></main>\n</template>\n'
+  /** A project from before themes were packaged: styles in main.css, a layout of its own. */
+  const legacy = async () => project({
+    'app/assets/css/main.css': `@import "tailwindcss";\n\n.vita-entry {\n  @apply py-2;\n}\n`,
+    'app/layouts/default.vue': OWN_LAYOUT,
+  })
+
+  it('are vitakit\'s in a new project, and named by status', async () => {
+    const root = await project()
+    expect(await read(root, 'app/assets/css/main.css')).toContain(THEME_IMPORT)
+    expect(existsSync(join(root, 'app/layouts/default.vue'))).toBe(false)
+    const result = await cli(['status'], { cwd: root })
+    expect(result.out).toMatch(/Theme\s+basic \(vitakit's\)\n/)
+    expect(result.out).toMatch(/Layout\s+classic \(vitakit's\)\n/)
+    const json = JSON.parse((await cli(['status', '--json'], { cwd: root })).out)
+    expect(json.website).toEqual({ theme: { kind: 'packaged', name: 'basic' }, layout: { kind: 'packaged', name: 'classic', configured: true } })
+  })
+
+  it('are the project\'s own in a project from before themes, as if ejected', async () => {
+    const result = await cli(['status'], { cwd: await legacy() })
+    expect(result.out).toMatch(/Theme\s+your own, in app\/assets\/css\/main\.css\n/)
+    expect(result.out).toMatch(/Layout\s+your own, app\/layouts\/default\.vue\n/)
+    expect(result.out).toContain('No problems.')
+  })
+
+  it('name the default layout when nuxt.config.ts does not, and say when it cannot be read', async () => {
+    const unset = await project({ 'nuxt.config.ts': source => source.replace(/\n {2}vitakit: \{[\s\S]*?\n {2}\},\n/, '\n') })
+    expect((await read(unset, 'nuxt.config.ts'))).not.toContain('vitakit:')
+    expect((await cli(['status'], { cwd: unset })).out).toMatch(/Layout\s+classic \(vitakit's, the default\)\n/)
+
+    const dynamic = await project({ 'nuxt.config.ts': source => source.replace("layout: 'classic'", 'layout: process.env.LAYOUT') })
+    expect((await cli(['status'], { cwd: dynamic })).out).toMatch(/Layout\s+cannot tell: nuxt\.config\.ts: vitakit\.layout is not written as a string\n/)
+  })
+
+  it('that do not exist are problems, before a build fails on them', async () => {
+    const root = await project({
+      'app/assets/css/main.css': source => source.replace('themes/basic.css', 'themes/bsaic.css'),
+      'nuxt.config.ts': source => source.replace("layout: 'classic'", "layout: 'clasic'"),
+    })
+    const result = await cli(['validate'], { cwd: root })
+    expect(result.code).toBe(1)
+    expect(result.out).toMatch(/app\/assets\/css\/main\.css\n\s+there is no theme "bsaic"; the themes are "basic"/)
+    expect(result.out).toMatch(/nuxt\.config\.ts\n\s+vitakit\.layout: there is no layout "clasic"; the layouts are "classic"/)
+  })
+
+  it('eject theme copies the theme next to main.css and imports the copy instead', async () => {
+    const root = await project()
+    const before = await read(root, 'app/assets/css/main.css')
+    expect((await cli(['eject', '--list'], { cwd: root })).out).toMatch(/theme\s+→ app\/assets\/css\/theme\.css\s+the whole design/)
+
+    const result = await cli(['eject', 'theme', '--yes'], { cwd: root })
+    expect(result.code, result.err).toBe(0)
+    expect(result.out).toContain('+ app/assets/css/theme.css')
+    expect(result.out).toContain('~ app/assets/css/main.css')
+    expect(await read(root, 'app/assets/css/theme.css')).toBe(await readFile(THEME, 'utf8'))
+    expect(await read(root, 'app/assets/css/main.css')).toBe(before.replace(THEME_IMPORT, '@import "./theme.css";'))
+    expect((await cli(['status'], { cwd: root })).out).toMatch(/Theme\s+your own copy, app\/assets\/css\/theme\.css\n/)
+
+    const again = await cli(['eject', 'theme', '--yes'], { cwd: root })
+    expect(again.code).toBe(1)
+    expect(again.err).toMatch(/app\/assets\/css\/theme\.css is already yours.*--force/)
+    await writeFile(join(root, 'app/assets/css/theme.css'), 'mine')
+    expect((await cli(['eject', 'theme', '--yes', '--force'], { cwd: root })).code).toBe(0)
+    expect(await read(root, 'app/assets/css/theme.css.backup')).toBe('mine')
+    expect(await read(root, 'app/assets/css/theme.css')).toBe(await readFile(THEME, 'utf8'))
+  })
+
+  it('eject theme leaves a stylesheet of the project\'s own alone, and says how to use vitakit\'s', async () => {
+    const result = await cli(['eject', 'theme', '--yes', '--force'], { cwd: await legacy() })
+    expect(result.code).toBe(1)
+    expect(result.err).toContain('app/assets/css/main.css imports no vitakit theme: its styles are already your own. '
+      + 'To use vitakit\'s instead, replace them with @import "@anja.codes/vitakit/themes/basic.css"; after @import "tailwindcss";')
+  })
+
+  it('eject layout writes the configured layout as app/layouts/default.vue', async () => {
+    const root = await project()
+    expect((await cli(['eject', '--list'], { cwd: root })).out).toMatch(/layout\s+→ app\/layouts\/default\.vue\s+header, menu and footer/)
+    const result = await cli(['eject', 'layout', '--yes'], { cwd: root })
+    expect(result.code, result.err).toBe(0)
+    expect(result.out).toContain('vitakit.layout in nuxt.config.ts no longer matters')
+    expect(await read(root, 'app/layouts/default.vue')).toBe(await readFile(PACKAGED_LAYOUT, 'utf8'))
+    expect((await cli(['status'], { cwd: root })).out).toMatch(/Layout\s+your own, app\/layouts\/default\.vue\n/)
+
+    const again = await cli(['eject', 'layout', '--yes'], { cwd: root })
+    expect(again.err).toMatch(/app\/layouts\/default\.vue is already yours.*--force/)
+  })
+
+  it('eject layout replaces a layout of the project\'s own only with --force, keeping it as a backup', async () => {
+    const root = await legacy()
+    expect((await cli(['eject', 'layout', '--yes', '--force'], { cwd: root })).code).toBe(0)
+    expect(await read(root, 'app/layouts/default.vue.backup')).toBe(OWN_LAYOUT)
+    expect(await read(root, 'app/layouts/default.vue')).toBe(await readFile(PACKAGED_LAYOUT, 'utf8'))
+  })
+
+  it('eject layout does not guess when nuxt.config.ts cannot be read', async () => {
+    const root = await project({ 'nuxt.config.ts': source => source.replace("layout: 'classic'", 'layout: process.env.LAYOUT') })
+    const result = await cli(['eject', 'layout', '--yes'], { cwd: root })
+    expect(result.code).toBe(1)
+    expect(result.err).toContain('cannot tell which layout the site uses: nuxt.config.ts: vitakit.layout is not written as a string')
   })
 })

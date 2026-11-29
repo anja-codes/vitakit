@@ -12,6 +12,7 @@ import { project } from './support/project'
 const mocks = vi.hoisted(() => ({
   loadContent: vi.fn(async () => ({ pages: [{ route: '/research/' }], publications: {}, issues: [] })),
   addPrerenderRoutes: vi.fn(),
+  addTemplate: vi.fn(),
   updateTemplates: vi.fn(async () => {}),
 }))
 vi.mock('../src/content', () => ({ loadContent: mocks.loadContent }))
@@ -21,7 +22,7 @@ vi.mock('@nuxt/kit', () => ({
   addComponentsDir: vi.fn(async () => {}),
   addImportsDir: vi.fn(),
   addPrerenderRoutes: mocks.addPrerenderRoutes,
-  addTemplate: vi.fn(),
+  addTemplate: mocks.addTemplate,
   addTypeTemplate: vi.fn(),
   updateTemplates: mocks.updateTemplates,
 }))
@@ -34,7 +35,7 @@ const DATE = local('/project/app/components/VitaDate.vue')
 const ENTRY = local('/project/app/components/VitaEntry.vue', 'VitaEntry')
 
 /** Run the module's setup against a stand-in Nuxt that records hooks. */
-async function setup({ rootDir = '/project', srcDir = '/project/app', dev = true } = {}) {
+async function setup({ rootDir = '/project', srcDir = '/project/app', dev = true, options = {} as Record<string, unknown> } = {}) {
   const hooks = new Map<string, ((...args: unknown[]) => unknown)[]>()
   const restart = vi.fn()
   const emit = async (name: string, ...args: unknown[]) => {
@@ -45,7 +46,7 @@ async function setup({ rootDir = '/project', srcDir = '/project/app', dev = true
     hook: (name: string, handler: (...args: unknown[]) => unknown) => hooks.set(name, [...hooks.get(name) ?? [], handler]),
     callHook: async (name: string) => name === 'restart' ? restart() : undefined,
   }
-  await (vitakit as unknown as { setup: (options: object, nuxt: Nuxt) => Promise<void> }).setup({ katexCss: false }, nuxt as unknown as Nuxt)
+  await (vitakit as unknown as { setup: (options: object, nuxt: Nuxt) => Promise<void> }).setup({ katexCss: false, ...options }, nuxt as unknown as Nuxt)
   return {
     nuxt,
     hooks,
@@ -53,6 +54,12 @@ async function setup({ rootDir = '/project', srcDir = '/project/app', dev = true
     /** Nuxt's component scan, as the `components:extend` hook sees it. */
     scan: (...components: Component[]) => emit('components:extend', components),
     watch: (event: string, path: string) => emit('builder:watch', event, path),
+    /** The layouts once Nuxt has assembled the app, starting from `layouts`. */
+    layouts: async (layouts: Record<string, { name: string, file: string }> = {}) => {
+      const app = { layouts }
+      await emit('app:templates', app)
+      return app.layouts
+    },
   }
 }
 
@@ -63,7 +70,7 @@ describe('loading content', () => {
     const app = await setup({ dev: false })
     expect(mocks.loadContent).toHaveBeenCalledExactlyOnceWith('/project', { strict: true, baseURL: '/sub/', maxVisibility: 'public' })
     expect(mocks.addPrerenderRoutes).toHaveBeenCalledWith(['/research/'])
-    expect([...app.hooks.keys()]).toEqual([])
+    expect([...app.hooks.keys()]).toEqual(['app:templates'])
     expect(app.nuxt.options.watch).toEqual([])
   })
 
@@ -140,5 +147,48 @@ describe('overriding a packaged component during development', () => {
     await app.scan(packaged())
     await app.scan(local(filePath))
     expect(app.restart).toHaveBeenCalledOnce()
+  })
+})
+
+describe('the layout', () => {
+  const PACKAGED = fileURLToPath(new URL('../src/runtime/layouts/classic.vue', import.meta.url))
+  const OWN = { name: 'default', file: '/project/app/layouts/default.vue' }
+
+  it('is the packaged "classic" one by default, next to the project\'s other layouts', async () => {
+    const app = await setup({ dev: false })
+    const blog = { name: 'blog', file: '/project/app/layouts/blog.vue' }
+    expect(await app.layouts({ blog })).toEqual({ blog, default: { name: 'default', file: PACKAGED } })
+  })
+
+  it('is the project\'s own app/layouts/default.vue when there is one, in a build and while developing', async () => {
+    const app = await setup()
+    // Nuxt keeps the list between rebuilds: the packaged entry is there when the file appears.
+    const layouts = await app.layouts()
+    expect(layouts.default!.file).toBe(PACKAGED)
+    expect(await app.layouts({ ...layouts })).toEqual({ default: { name: 'default', file: PACKAGED } })
+    expect(await app.layouts({ default: OWN })).toEqual({ default: OWN })
+    expect(await app.layouts({})).toEqual({ default: { name: 'default', file: PACKAGED } })
+  })
+
+  it('is the one vitakit.layout names, and a name that does not exist fails a build with the ones that do', async () => {
+    const app = await setup({ dev: false, options: { layout: 'classic' } })
+    expect((await app.layouts()).default!.file).toBe(PACKAGED)
+    await expect(setup({ dev: false, options: { layout: 'clasic' } }))
+      .rejects.toThrow('nuxt.config.ts: vitakit.layout: there is no layout "clasic"; the layouts are "classic"')
+  })
+
+  it('is "classic" meanwhile when vitakit.layout names none while developing, and the banner says so, after content reloads too', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const app = await setup({ options: { layout: 'clasic' } })
+    expect((await app.layouts()).default!.file).toBe(PACKAGED)
+
+    const written = () => JSON.parse(mocks.addTemplate.mock.calls[0]![0].getContents().replace(/^export default /, '')) as { issues: unknown[] }
+    const issue = { where: 'nuxt.config.ts', message: 'vitakit.layout: there is no layout "clasic"; the layouts are "classic". Until then, the site uses "classic".' }
+    expect(written().issues).toEqual([issue])
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('[vitakit] 1 problem(s):\n  nuxt.config.ts: vitakit.layout: there is no layout "clasic"'))
+
+    await app.watch('change', '/project/content/talks.yml')
+    expect(written().issues).toEqual([issue])
+    error.mockRestore()
   })
 })

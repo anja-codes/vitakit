@@ -6,6 +6,32 @@ same version. To update a project, see [Updating vitakit](./cli/migrating.md):
 `vitakit migrate` makes most of the changes a new version needs. The same
 notes are on [GitHub](https://github.com/anja-codes/vitakit/releases).
 
+## Unreleased
+
+- The website's design is a theme that vitakit ships, `basic`, and its
+  header, menu and footer a layout, `classic`. New projects import the theme
+  in `app/assets/css/main.css`, change it below that import, and choose the
+  layout with `vitakit: { layout: 'classic' }` in `nuxt.config.ts`; vitakit's
+  improvements to either reach them with an update. See
+  [styling](./website/styling.md).
+- The theme's colours and the page width are tokens — `ink`, `muted`,
+  `subtle`, `faint`, `paper`, `pale`, `overlay`, `content`, … — that the
+  layout and the pages use instead of fixed colours, so changing one changes
+  every place that uses it.
+- `vitakit eject theme` copies the theme to `app/assets/css/theme.css`, and
+  `vitakit eject layout` the layout to `app/layouts/default.vue`, to change
+  them wholesale. `vitakit status` shows which theme and layout the site uses;
+  `vitakit validate` reports one that does not exist. While developing, a
+  layout that does not exist is listed in the problem banner, and the site
+  keeps `classic` meanwhile; a build fails on it.
+- The problem banner and the terminal say "problems" rather than "content
+  problems", as they also list problems in vitakit's settings.
+- Existing projects do not change: their `main.css` and
+  `app/layouts/default.vue` are their own, as if ejected, and win over
+  vitakit's. To use vitakit's theme instead, replace the styles in `main.css`
+  with `@import "@anja.codes/vitakit/themes/basic.css";`; to use its layout,
+  delete `app/layouts/default.vue`.
+
 ## 0.5.0 — 2026-11-15
 
 - A PDF can show a portrait beside its header: `portrait: true` in

@@ -37,6 +37,7 @@
     },
     "./runtime/*": "./dist/runtime/*",
     "./styles/*": "./dist/styles/*",
+    "./themes/*": "./dist/themes/*",
     "./tex/*": "./dist/tex/*",
     "./shared": {
       "types": "./dist/shared/index.d.mts",

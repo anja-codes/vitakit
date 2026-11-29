@@ -64,9 +64,14 @@ export default defineNuxtConfig({
   vitakit: {
     rootDir: '.',      // where content/ and schemas/ are; the Nuxt root by default
     katexCss: true,    // load the stylesheet for mathematics; on by default
+    layout: 'classic', // header, menu and footer; see Styling
   },
 })
 ```
+
+`layout` names one of vitakit's layouts, `classic` unless set; an
+`app/layouts/default.vue` of your own wins over it (see
+[styling](./styling.md#layouts)).
 
 Turn `katexCss` off only to load KaTeX's stylesheet yourself, and then from the
 same KaTeX version vitakit uses.

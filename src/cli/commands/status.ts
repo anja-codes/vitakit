@@ -1,6 +1,7 @@
 import type { CommandSpec } from '../command'
 import { table } from '../io'
 import { countsText, firstLine, listPlacementsText, pdfCell, pdfPlacementsOf, webCell, webPlacementsOf } from '../describe'
+import { describeLayout, describeTheme } from '../../design'
 
 export const status: CommandSpec = {
   name: 'status',
@@ -41,6 +42,7 @@ Next: \`${run.bin('vitakit', 'explain <section>')}\` for the details of one sect
         unknownWebsiteUsages: inv.web.dynamic,
         publications: inv.publications ?? null,
         pages: inv.pages,
+        website: inv.design,
         documents: inv.documents.map(document => ({
           name: document.name,
           tex: document.tex,
@@ -82,6 +84,8 @@ Next: \`${run.bin('vitakit', 'explain <section>')}\` for the details of one sect
       facts.push([style.bold('Pages'), `${pages.map(page => page.route).join('  ')}${
         outside.length === 0 ? '   (all in the menu)' : `   (not in the menu: ${outside.join(' ')})`}`])
     }
+    facts.push([style.bold('Theme'), describeTheme(inv.design.theme)])
+    facts.push([style.bold('Layout'), describeLayout(inv.design.layout)])
     for (const [index, document] of inv.documents.entries()) {
       const pdf = document.pdf
         ? `${document.name}.pdf${document.pdf.mtimeMs < inv.sourcesMtimeMs ? ' (older than its sources)' : ''}`

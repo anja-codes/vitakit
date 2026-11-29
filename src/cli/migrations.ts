@@ -110,7 +110,7 @@ async function appFiles(root: string, extension: string, dir = join(root, 'app')
   return files.sort()
 }
 
-/** The rules for a list's `title` that the 0.3 scaffold added to `main.css`. */
+/** The rules for a list's `title` that the 0.3 scaffold added to `main.css`, and vitakit's theme has. */
 export const PUBLICATIONS_TITLE_CSS = `.vita-publications__title {
   @apply text-xl font-semibold;
 }
@@ -121,7 +121,8 @@ export const PUBLICATIONS_TITLE_CSS = `.vita-publications__title {
 /**
  * A stylesheet styles a list's group headings but not its title: the title
  * would be plain text, smaller than the headings below it. The stylesheet is
- * the project's own, so this is a note, never an edit.
+ * the project's own, so this is a note, never an edit. A stylesheet importing
+ * vitakit's theme has the rules from there, and is not concerned.
  */
 async function checkStyles(ws: Workspace, root: string, notes: MigrationNotes): Promise<void> {
   const sheets: { path: string, source: string }[] = []
@@ -129,7 +130,7 @@ async function checkStyles(ws: Workspace, root: string, notes: MigrationNotes): 
   if (sheets.some(sheet => sheet.source.includes('.vita-publications__title'))) return
   const styled = sheets.find(sheet => sheet.source.includes('.vita-publications__heading'))
   if (!styled) return
-  notes.after.push(`By hand: ${styled.path} styles the groups of a publication list but not its title, <VitaPublications title>. New projects have, after .vita-publications__heading:\n${PUBLICATIONS_TITLE_CSS}`)
+  notes.after.push(`By hand: ${styled.path} styles the groups of a publication list but not its title, <VitaPublications title>. vitakit's theme has, after .vita-publications__heading:\n${PUBLICATIONS_TITLE_CSS}`)
 }
 
 /** `groups`/`defaultGroup` in `schemas/publications.ts` are `statuses`/`defaultStatus`. */

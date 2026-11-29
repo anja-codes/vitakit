@@ -278,3 +278,46 @@ export function renamePublicationsSettings(source: string, renames: Record<strin
   }
   return { ok: true, value: result }
 }
+
+/**
+ * One option of a module in `nuxt.config.ts`, when it is written as a string:
+ * `option` of `key` in `export default defineNuxtConfig({ key: { option: '…' } })`.
+ * `undefined` when it is not set. Read, never edited.
+ */
+export function nuxtConfigOption(source: string, key: string, option: string): Recognized<string | undefined> {
+  let body: Statement[]
+  try {
+    body = parseModule(source).body
+  } catch (error) {
+    return { ok: false, reason: `cannot be parsed: ${error instanceof Error ? error.message : String(error)}` }
+  }
+  const expression = defaultExport(body)
+  const config = expression?.type === 'CallExpression' && expression.callee.type === 'Identifier'
+    && expression.callee.name === 'defineNuxtConfig'
+    ? expression.arguments[0]
+    : expression
+  if (!config || config.type !== 'ObjectExpression') {
+    return { ok: false, reason: 'its default export is not defineNuxtConfig({ ... })' }
+  }
+
+  /** The value of `name` in an object literal; `undefined` when it is certainly absent. */
+  const find = (object: ObjectExpression, name: string, path: string): Recognized<Expression | undefined> => {
+    const property = object.properties.find(candidate => keyName(candidate) === name)
+    if (property?.type === 'ObjectProperty') return { ok: true, value: unwrap(property.value as Expression) }
+    if (object.properties.some(candidate => candidate.type === 'SpreadElement' || keyName(candidate) === undefined)) {
+      return { ok: false, reason: `${path} may be set by a spread or a computed key` }
+    }
+    return { ok: true, value: undefined }
+  }
+
+  const moduleOptions = find(config, key, key)
+  if (!moduleOptions.ok || moduleOptions.value === undefined) return moduleOptions as Recognized<undefined>
+  if (moduleOptions.value.type !== 'ObjectExpression') return { ok: false, reason: `${key} is not written as { ... }` }
+  const value = find(moduleOptions.value, option, `${key}.${option}`)
+  if (!value.ok || value.value === undefined) return value as Recognized<undefined>
+  if (value.value.type === 'StringLiteral') return { ok: true, value: value.value.value }
+  if (value.value.type === 'TemplateLiteral' && !value.value.expressions.length) {
+    return { ok: true, value: value.value.quasis.map(quasi => quasi.value.cooked ?? quasi.value.raw).join('') }
+  }
+  return { ok: false, reason: `${key}.${option} is not written as a string` }
+}

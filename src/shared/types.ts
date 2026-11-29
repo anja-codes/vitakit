@@ -161,7 +161,7 @@ export interface Profile {
   footerHtml: string
 }
 
-/** A content problem, reported in the browser during development. */
+/** A problem in content or settings, reported in the browser during development. */
 export interface ContentIssue {
   /** The file it belongs to, e.g. `content/talks.yml`. */
   where: string

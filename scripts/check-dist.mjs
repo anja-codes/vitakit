@@ -29,6 +29,10 @@ const required = [
   'dist/tex/vitakit-cv.cls',
   'dist/runtime/components/VitaSection.vue',
   'dist/runtime/composables/useVitakit.ts',
+  'dist/runtime/layouts/classic.vue',
+  // Imported from a project's stylesheet, through package.json#exports.
+  'dist/runtime/sources.css',
+  'dist/themes/basic.css',
 ]
 
 const missing = required.filter(path => !existsSync(join(root, path)))

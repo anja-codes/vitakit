@@ -6,6 +6,7 @@
  *   - no content runtime, no Markdown parser and no KaTeX in the browser bundle
  *   - a broken file fails `nuxt generate`, but only *reports* during `nuxt dev`
  *   - `useVitakit()` is a plain typed object, not a fetch
+ *   - the site's layout is a packaged one unless the project has its own
  */
 import {
   addComponentsDir,
@@ -24,7 +25,8 @@ import { sectionTypeSources, sectionTypesDeclaration } from './section-types'
 import { fail } from './issues'
 import { findWebPlacements, publicationPlacementProblems } from './placements'
 import { watchComponentOverrides } from './dev-overrides'
-import type { VitakitContent } from './shared/types'
+import { DEFAULT_LAYOUT, layoutFile } from './layouts'
+import type { ContentIssue, VitakitContent } from './shared/types'
 
 export interface ModuleOptions {
   /** Where `content/` and `schemas/` live. Defaults to the Nuxt root. */
@@ -34,6 +36,11 @@ export interface ModuleOptions {
    * load the stylesheet yourself, and then from the same KaTeX version.
    */
   katexCss?: boolean
+  /**
+   * The layout of every page: header, menu, footer; `classic` unless set. A
+   * project's own `app/layouts/default.vue` wins over it.
+   */
+  layout?: string
 }
 
 /**
@@ -55,7 +62,7 @@ const SECTION_TYPES = 'vitakit/sections.d.ts'
 function report(content: VitakitContent): void {
   if (!content.issues.length) return
   const lines = content.issues.map(issue => `  ${issue.where}: ${issue.message.replace(/\n/g, '\n  ')}`)
-  console.error(`\n[vitakit] ${content.issues.length} content problem(s):\n${lines.join('\n')}\n`)
+  console.error(`\n[vitakit] ${content.issues.length} problem(s):\n${lines.join('\n')}\n`)
 }
 
 // The explicit annotation keeps the emitted .d.ts portable; without it the
@@ -70,13 +77,31 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     const resolver = createResolver(import.meta.url)
     const rootDir = options.rootDir ?? nuxt.options.rootDir
 
-    const load = (strict: boolean) => loadContent(rootDir, {
-      strict,
-      baseURL: nuxt.options.app.baseURL,
-      // The website never sees anything but public entries; `cv` and `private`
-      // exist for the LaTeX side and must not reach the browser bundle.
-      maxVisibility: 'public',
-    })
+    // A layout that does not exist fails a build. While developing, the site
+    // uses the default layout meanwhile and the problem banner says why, so a
+    // typo in nuxt.config.ts does not take every page down.
+    const layoutsDir = resolver.resolve('./runtime/layouts')
+    const configIssues: ContentIssue[] = []
+    let layout = await layoutFile(layoutsDir, options.layout ?? DEFAULT_LAYOUT)
+    if (!layout.ok) {
+      if (!nuxt.options.dev) fail('nuxt.config.ts', `vitakit.layout: ${layout.reason}`)
+      configIssues.push({ where: 'nuxt.config.ts', message: `vitakit.layout: ${layout.reason}. Until then, the site uses "${DEFAULT_LAYOUT}".` })
+      layout = await layoutFile(layoutsDir, DEFAULT_LAYOUT)
+      if (!layout.ok) fail('nuxt.config.ts', `vitakit.layout: ${layout.reason}`)
+    }
+    const layoutPath = layout.file
+
+    const load = async (strict: boolean): Promise<VitakitContent> => {
+      const loaded = await loadContent(rootDir, {
+        strict,
+        baseURL: nuxt.options.app.baseURL,
+        // The website never sees anything but public entries; `cv` and `private`
+        // exist for the LaTeX side and must not reach the browser bundle.
+        maxVisibility: 'public',
+      })
+      // Problems in the configuration stay listed while content reloads.
+      return configIssues.length ? { ...loaded, issues: [...configIssues, ...loaded.issues] } : loaded
+    }
 
     // Builds are strict so CI cannot publish broken content; dev is lenient so
     // a typo cannot kill the server (a throw in setup() is unrecoverable).
@@ -130,6 +155,17 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 
     addImportsDir(resolver.resolve('./runtime/composables'))
     await addComponentsDir({ path: resolver.resolve('./runtime/components'), prefix: 'Vita', pathPrefix: false })
+
+    // The packaged layout is the default one unless the project has a layout
+    // of that name. Decided whenever Nuxt assembles the app, so creating or
+    // deleting app/layouts/default.vue during `nuxt dev` is followed. Nuxt
+    // keeps the list between rebuilds, so our own earlier entry is replaced,
+    // not mistaken for the project's.
+    nuxt.hook('app:templates', (app) => {
+      const current = app.layouts.default
+      if (current && current.file !== layoutPath) return
+      app.layouts.default = { name: 'default', file: layoutPath }
+    })
 
     // Every Markdown page gets an explicit prerender route, so a page that is
     // not linked from anywhere is still generated.

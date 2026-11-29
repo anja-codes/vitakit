@@ -11,10 +11,12 @@ app/
   pages/cv.vue             /cv/          the CV: one line per section
   pages/publications.vue   /publications/
   pages/[...slug].vue      every other Markdown page
-  layouts/default.vue      header, menu, footer
-  assets/css/main.css      the design
+  assets/css/main.css      the design: vitakit's theme, and your changes
 content/pages/*.md         the text of the pages
 ```
+
+The header, the menu and the footer are vitakit's layout, chosen in
+`nuxt.config.ts`; see [styling](./styling.md#layouts).
 
 ## Markdown pages
 

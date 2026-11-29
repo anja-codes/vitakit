@@ -1,4 +1,14 @@
 <script setup lang="ts">
+/**
+ * The layout "classic": the name and the menu in a header, the page below,
+ * a footer; on small screens the menu opens from the side.
+ *
+ * Used as the site's default layout unless the project has its own
+ * `app/layouts/default.vue`; `vitakit eject layout` writes this file there.
+ * Colours and widths come from the theme's tokens only, so it fits any theme.
+ */
+import { nextTick, onBeforeUnmount, onMounted, ref, useProfile, useRoute, watch } from '#imports'
+
 const profile = useProfile()
 const route = useRoute()
 
@@ -69,7 +79,7 @@ onBeforeUnmount(() => {
   <div>
     <!-- `inert` keeps the page behind the open menu from being focused or clicked. -->
     <div class="min-h-screen flex flex-col" :inert="menuOpen">
-      <!-- Shows content problems while developing; a build fails on them instead. -->
+      <!-- Shows problems while developing; a build fails on them instead. -->
       <VitaIssues />
 
       <header class="border-b border-pale">

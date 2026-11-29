@@ -28,6 +28,10 @@ export default defineBuildConfig({
         await cp(fileURLToPath(new URL(from, import.meta.url)), target, { recursive: true })
       }
       await copy('src/runtime', 'dist/runtime')
+      // Themes are CSS that a project's stylesheet imports; Tailwind compiles
+      // them there, so they are shipped as written, next to the runtime their
+      // `@source` points into.
+      await copy('src/themes', 'dist/themes')
       // Bundled code resolves the CSL style relative to its own chunk, whose
       // depth inside dist/ is not fixed, so the styles are copied next to it.
       await copy('styles', 'dist/styles')

@@ -1,26 +1,41 @@
 # Styling
 
-The design of the website is one file, `app/assets/css/main.css`, using
-[Tailwind CSS](https://tailwindcss.com). vitakit's components only provide
-structure and class names; how they look is decided there.
-
-`app/assets/css/main.css` starts with design tokens:
+The website's design is a **theme**, a stylesheet vitakit ships, written with
+[Tailwind CSS](https://tailwindcss.com). Your `app/assets/css/main.css` imports it,
+and everything you change goes below that import:
 
 ```css
+@import "tailwindcss";
+@import "@anja.codes/vitakit/themes/basic.css";
+
+/* your changes */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Lora", ui-serif, Georgia, serif;
-  --color-primary: oklch(48% 0.13 250);
-  --color-ink: var(--color-neutral-900);
-  --color-muted: var(--color-neutral-600);
-  /* … */
+  --color-primary: oklch(50% 0.15 30);
 }
 ```
 
-The layout, the pages and the rules below use only these tokens for colour and
-width: change a token, and everything using it follows. Tailwind turns each into
-utilities, so `--color-muted` gives `text-muted`, `bg-muted` and `border-muted`,
-and `--container-content` gives `max-w-content`.
+vitakit's components only provide structure and class names; the theme decides
+how they look, and your rules, coming after it, win. When vitakit improves the
+theme, an update brings that to your site, along with what you changed.
+
+## Themes
+
+| Theme | Looks |
+|---|---|
+| `basic` | quiet and readable: Inter, dark grey on white, blue links |
+
+To use another theme, change its name in the import. Every theme defines the
+same [tokens](#tokens) and styles the same [classes](#classes), so your changes
+below the import keep working with any of them. `vitakit validate` names the
+themes your installed vitakit has.
+
+## Tokens
+
+The theme starts with design tokens. The layout, the pages and the theme's rules
+use only these for colour and width: change a token below the import, and
+everything using it follows. Tailwind turns each into utilities, so
+`--color-muted` gives `text-muted`, `bg-muted` and `border-muted`, and
+`--container-content` gives `max-w-content`.
 
 | Token | Utility | What it colours or sizes |
 |---|---|---|
@@ -37,15 +52,21 @@ and `--container-content` gives `max-w-content`.
 | `--color-pale-subtle` | `divide-pale-subtle` | dividers between entries |
 | `--container-content` | `max-w-content` | the width of the header, the content and the footer |
 | `--font-sans` | `font-sans` | the default text font |
-| `--font-serif` | `font-serif` | elements using `font-serif`; the scaffold does not use it by default |
+| `--font-serif` | `font-serif` | elements using `font-serif`; the theme does not use it by default |
 
 When you add markup of your own, use these utilities rather than fixed colours
-such as `text-neutral-600`, so it follows the tokens too. Projects created
-with an earlier vitakit have only the font and `--color-primary` tokens: their
-files keep working unchanged.
+such as `text-neutral-600`, so it follows the tokens too.
 
-Below that, the same file styles the classes vitakit components emit. They are yours
-to restyle; the components only provide structure.
+## Classes
+
+The theme styles the classes vitakit's components write. Restyle any of them
+below the import:
+
+```css
+.vita-entry__title {
+  @apply font-semibold;
+}
+```
 
 | Class | Element |
 |---|---|
@@ -60,11 +81,74 @@ to restyle; the components only provide structure.
 are the section with its heading, as `<VitaSection title>` and grouped lists
 write them.
 
-The page layout — header, menu, footer — is `app/layouts/default.vue`, and each
-page is a file in `app/pages/`: change the markup there directly.
+## Taking the theme over
+
+To change the theme wholesale rather than rule by rule, copy it into your
+project:
+
+::: code-group
+
+```bash [pnpm]
+pnpm vitakit eject theme   # -> app/assets/css/theme.css
+```
+
+```bash [npm]
+npx vitakit eject theme   # -> app/assets/css/theme.css
+```
+
+:::
+
+`main.css` then imports `./theme.css` instead, and your changes below it keep
+working. The copy is yours: later improvements to vitakit's theme will not
+reach it. Keep its line `@import "@anja.codes/vitakit/runtime/sources.css";`,
+which lets Tailwind see the classes in vitakit's layout.
+
+Projects created before vitakit shipped its theme have the styles in `main.css`
+itself, as if ejected. They keep working unchanged; to use vitakit's theme
+instead, replace those styles with the import above.
+
+## Layouts
+
+The header, the menu and the footer of every page are a **layout**, chosen in
+`nuxt.config.ts`:
+
+```ts
+export default defineNuxtConfig({
+  vitakit: { layout: 'classic' },
+})
+```
+
+| Layout | Looks |
+|---|---|
+| `classic` | name and menu in a header above the page, a footer below; on small screens the menu opens from the side |
+
+Without `layout`, the site uses `classic`. While `pnpm dev` runs, saving
+`nuxt.config.ts` restarts it by itself, so reload the page to see the new
+layout. A name that does not exist fails the build; while developing, the site
+keeps `classic` meanwhile and the problem banner names the layouts there are.
+
+Layouts use only the [tokens](#tokens), so every layout follows every theme. To
+change a layout's markup, copy it into your project:
+
+::: code-group
+
+```bash [pnpm]
+pnpm vitakit eject layout   # -> app/layouts/default.vue
+```
+
+```bash [npm]
+npx vitakit eject layout   # -> app/layouts/default.vue
+```
+
+:::
+
+An `app/layouts/default.vue` of your own always wins over vitakit's; projects
+created before vitakit shipped its layout have one. Each page is a file in
+`app/pages/`: change the markup there directly. `vitakit status` shows which
+theme and which layout the site uses.
 
 ## Fonts
 
 The scaffold loads its fonts with `@nuxt/fonts`, which finds the families named
-in the CSS and serves them from your site. Change `--font-sans` to another
-family and it is loaded the same way.
+in the CSS and serves them from your site. Set `--font-sans` to another family
+below the theme's import, and it is loaded the same way.
