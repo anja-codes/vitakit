@@ -15,6 +15,11 @@
    node_modules where it does not look by itself. Keep this line in a copy. */
 @import "@anja.codes/vitakit/runtime/sources.css";
 
+/* The fonts, bundled with vitakit: neither the site nor its build fetches a
+   font from anywhere. A family of your own (`--font-sans` below the theme's
+   import) is fetched by @nuxt/fonts when the site is built. */
+@import "@anja.codes/vitakit/themes/fonts/inter.css";
+
 /* Design tokens: the first stop for restyling. Tailwind v4 reads these, so
    `text-primary`, `bg-paper`, `border-pale`, `max-w-content` and
    `font-serif` follow from here. The layout, the pages and the rules below
@@ -22,7 +27,7 @@
    everywhere. Every theme defines all of them. */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Lora", ui-serif, Georgia, serif;
+  --font-serif: ui-serif, Georgia, serif;
 
   /* Links and highlights. */
   --color-primary: oklch(48% 0.13 250);
@@ -43,16 +48,34 @@
   --color-pale: var(--color-neutral-200);         /* borders: header, footer, tables, quotes */
   --color-pale-subtle: var(--color-neutral-100);  /* dividers between entries */
 
+  /* The bar at the top of every page: the site's name and the menu. */
+  --color-header: var(--color-paper);        /* its background */
+  --color-header-ink: var(--color-primary);  /* the name, the menu, its icons */
+
+  /* The name, where it stands out: in the header and the profile. */
+  --font-display: var(--font-sans);
+
   /* The width of the header, the content and the footer. */
   --container-content: 48rem;
 }
 
-body {
-  @apply bg-paper font-sans text-ink antialiased;
-}
+/* Elements, in Tailwind's base layer: a utility on an element, such as
+   `no-underline` on a link in the layout, wins over them. */
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
 
-a {
-  @apply text-primary underline underline-offset-2 hover:no-underline;
+  a {
+    @apply text-primary underline underline-offset-2 hover:no-underline;
+  }
+
+  /* Buttons show they can be clicked: Tailwind's own base styles leave the
+     arrow cursor on them, as browsers do. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 /* --- vitakit components ------------------------------------------------ */
@@ -115,6 +138,11 @@ a {
   @apply sr-only;
 }
 
+/* The site's name, in the layout: in its header and its menu. */
+.vita-site-name {
+  @apply font-display text-lg font-semibold;
+}
+
 /* Who you are, at the top of the home page. */
 .vita-profile {
   @apply flex flex-wrap items-start gap-6 sm:flex-nowrap;
@@ -123,7 +151,7 @@ a {
   @apply size-32 shrink-0 rounded-full object-cover ring-1 ring-pale;
 }
 .vita-profile__name {
-  @apply text-3xl font-semibold;
+  @apply font-display text-3xl font-semibold;
 }
 .vita-profile__role {
   @apply text-muted;

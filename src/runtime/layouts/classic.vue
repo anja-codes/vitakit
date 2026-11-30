@@ -83,9 +83,9 @@ onBeforeUnmount(() => {
       <!-- Shows problems while developing; a build fails on them instead. -->
       <VitaIssues />
 
-      <header class="border-b border-pale">
+      <header class="border-b border-pale bg-header text-header-ink">
         <div class="mx-auto flex max-w-content items-center gap-x-6 px-4 py-6">
-          <NuxtLink to="/" class="text-lg font-semibold no-underline">
+          <NuxtLink to="/" class="vita-site-name text-header-ink no-underline">
             {{ profile.name }}
           </NuxtLink>
 
@@ -95,7 +95,8 @@ onBeforeUnmount(() => {
               v-for="item in profile.nav"
               :key="item.url"
               :to="item.url"
-              class="no-underline hover:underline"
+              class="text-header-ink no-underline hover:underline"
+              active-class="font-semibold"
             >
               {{ item.label }}
             </NuxtLink>
@@ -105,7 +106,7 @@ onBeforeUnmount(() => {
           <button
             ref="menuButton"
             type="button"
-            class="-mr-2 ml-auto rounded p-2 text-muted hover:bg-paper-muted lg:hidden"
+            class="-mr-2 ml-auto rounded p-2 text-header-ink hover:bg-header-ink/10 lg:hidden"
             aria-controls="mobile-menu"
             :aria-expanded="menuOpen"
             @click="openMenu"
@@ -163,7 +164,7 @@ onBeforeUnmount(() => {
           aria-label="Menu"
         >
           <div class="flex items-center justify-between border-b border-pale px-4 py-6">
-            <span class="text-lg font-semibold">{{ profile.name }}</span>
+            <span class="vita-site-name">{{ profile.name }}</span>
             <button
               ref="closeButton"
               type="button"

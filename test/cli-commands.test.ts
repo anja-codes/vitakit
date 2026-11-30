@@ -331,7 +331,7 @@ describe('theme and layout', () => {
     })
     const result = await cli(['validate'], { cwd: root })
     expect(result.code).toBe(1)
-    expect(result.out).toMatch(/app\/assets\/css\/main\.css\n\s+there is no theme "bsaic"; the themes are "basic"/)
+    expect(result.out).toMatch(/app\/assets\/css\/main\.css\n\s+there is no theme "bsaic"; the themes are "basic", "tundra"/)
     expect(result.out).toMatch(/nuxt\.config\.ts\n\s+vitakit\.layout: there is no layout "clasic"; the layouts are "classic"/)
   })
 

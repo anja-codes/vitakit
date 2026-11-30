@@ -34,6 +34,7 @@ const required = [
   // Imported from a project's stylesheet, through package.json#exports.
   'dist/runtime/sources.css',
   'dist/themes/basic.css',
+  'dist/themes/fonts/inter.css',
 ]
 
 const missing = required.filter(path => !existsSync(join(root, path)))

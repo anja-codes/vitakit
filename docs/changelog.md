@@ -8,6 +8,26 @@ notes are on [GitHub](https://github.com/anja-codes/vitakit/releases).
 
 ## Unreleased
 
+- A second theme, `tundra`: icy blues on a dark header, the profile on a
+  band of ice across the window, the name and headings in Fjord One, text
+  in Source Sans 3, mulberry links and a steel bar under headings. `@import "@anja.codes/vitakit/themes/tundra.css";` in
+  `app/assets/css/main.css` uses it. See [themes](./website/styling.md#themes).
+- New tokens, defined by every theme: `--color-header` and
+  `--color-header-ink` for the bar at the top of every page, and
+  `--font-display` for the name. In `basic` they are what that bar and the
+  name looked like before.
+- The themes' fonts are part of vitakit: Inter for `basic`, Source Sans 3
+  and Fjord One for `tundra` (every weight a family has, normal and italic). Neither the site nor its build fetches
+  them from a font provider any more, and headings use Inter's own weights
+  instead of a bold the browser made up. `basic` names no serif web font
+  (`--font-serif` is the system's). See [fonts](./website/styling.md#fonts).
+- `basic`: the site's name and the menu are no longer underlined, as the
+  layout always meant them to be. A theme's rules for elements (`body`, `a`)
+  are now in Tailwind's base layer, so classes on an element win over them.
+- The `classic` layout's menu shows the current page in bold, in the header
+  as it already did in the menu for small screens.
+- Every button shows the pointer cursor, such as the button that opens the
+  menu on small screens: Tailwind 4 leaves the arrow on buttons.
 - The website's design is a theme that vitakit ships, `basic`, and its
   header, menu and footer a layout, `classic`. New projects import the theme
   in `app/assets/css/main.css`, change it below that import, and choose the

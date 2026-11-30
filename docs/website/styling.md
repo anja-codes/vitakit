@@ -23,6 +23,7 @@ theme, an update brings that to your site, along with what you changed.
 | Theme | Looks |
 |---|---|
 | `basic` | quiet and readable: Inter, dark grey on white, blue links |
+| `tundra` | icy blues: a dark header, the profile on a band of ice, the name and headings in Fjord One, text in Source Sans 3, mulberry links, a steel bar under headings |
 
 To use another theme, change its name in the import. Every theme defines the
 same [tokens](#tokens) and styles the same [classes](#classes), so your changes
@@ -50,9 +51,12 @@ everything using it follows. Tailwind turns each into utilities, so
 | `--color-overlay` | `bg-overlay` | behind the open mobile menu |
 | `--color-pale` | `border-pale` | borders: header, footer, tables, quotes |
 | `--color-pale-subtle` | `divide-pale-subtle` | dividers between entries |
+| `--color-header` | `bg-header` | the bar at the top of every page |
+| `--color-header-ink` | `text-header-ink` | the site's name, the menu and its icons in that bar |
 | `--container-content` | `max-w-content` | the width of the header, the content and the footer |
 | `--font-sans` | `font-sans` | the default text font |
-| `--font-serif` | `font-serif` | elements using `font-serif`; the theme does not use it by default |
+| `--font-serif` | `font-serif` | elements using `font-serif`: the system's serif in `basic`, Fjord One in `tundra` |
+| `--font-display` | `font-display` | the name, in the header and the profile: Inter in `basic`; in `tundra` Fjord One, for every heading too |
 
 When you add markup of your own, use these utilities rather than fixed colours
 such as `text-neutral-600`, so it follows the tokens too.
@@ -76,6 +80,7 @@ below the import:
 | `vita-profile`, `vita-profile__avatar`, `vita-profile__name`, `vita-profile__role`, `vita-profile__email` | who you are, at the top of the home page |
 | `vita-socials`, `vita-socials__link`, `vita-socials__name` | the profile's links as icons; the names are only for screen readers unless you show them |
 | `vita-icon` | an icon, in the colour and at the size of its text |
+| `vita-site-name` | the site's name in the layout: its header and its menu |
 | `vita-publications__title`, `vita-publications__group`, `vita-publications__heading`, `vita-bib`, `vita-badge` | a [publication list](./publications.md#classes) |
 | `vita-prose` | rendered Markdown |
 | `vita-issues` | the development-only problem banner |
@@ -152,6 +157,23 @@ theme and which layout the site uses.
 
 ## Fonts
 
-The scaffold loads its fonts with `@nuxt/fonts`, which finds the families named
-in the CSS and serves them from your site. Set `--font-sans` to another family
-below the theme's import, and it is loaded the same way.
+Each theme brings its fonts with it — `basic` sets text in
+[Inter](https://rsms.me/inter/), `tundra` in
+[Source Sans 3](https://fonts.google.com/specimen/Source+Sans+3) with the name in
+[Fjord One](https://fonts.google.com/specimen/Fjord+One). They are part of
+vitakit and served from your site: neither a visitor's browser nor the build
+fetches a font from anywhere, and a page loads only the character sets it uses.
+In CSS they are called `"Inter"`, `"Source Sans"` and `"Fjord One"`, e.g. to use
+`tundra`'s name font in `basic`: `--font-display: "Fjord One", serif;` below the
+import, with `@import "@anja.codes/vitakit/themes/fonts/fjord-one.css";` above it.
+
+To use another family, name it below the theme's import:
+
+```css
+@theme {
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+}
+```
+
+The scaffold's `@nuxt/fonts` finds it and serves it from your site, too; it
+downloads it from a font provider when the site is built.
