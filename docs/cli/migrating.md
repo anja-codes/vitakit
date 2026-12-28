@@ -126,7 +126,9 @@ names them: `Theme  your own, in app/assets/css/main.css`.
 
   :::
 
-  Without that line, the site uses `classic`. Both show your links as icons.
+  Without that line, the site uses `classic`. Both show your links as icons,
+  and vitakit's credit in the footer: delete `footer: Built with [vitakit](…)`
+  from `content/profile.yml`, which would show it a second time.
   To keep a layout of your own and show the icons in it, add `<VitaSocials />`
   where they should be.
 

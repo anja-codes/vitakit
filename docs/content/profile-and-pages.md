@@ -15,7 +15,7 @@ The only file that is not a CV section: who you are, plus the shape of the site.
 | `url`         | http(s) URL             | no       | Where the site is published, e.g. `https://jane.github.io/site/`. The PDF needs it to link [paths on the site](./field-types.md#web-addresses) |
 | `avatar`      | path                    | no       | Below `public/`, e.g. `/img/portrait.jpg`. A PDF shows it only when it [asks for a portrait](../pdf/index.md#portrait) |
 | `nav`         | list of `{ label, to }` | no       | Navigation; explicit, so wording and order are yours                                                                  |
-| `footer`      | text                    | no       | Inline Markdown, shown at the bottom of every page                                                                    |
+| `footer`      | text                    | no       | Inline Markdown of your own, shown at the bottom of every page beside vitakit's credit                                |
 
 Navigation is not derived from your pages: adding a page does not change the
 menu (`vitakit add page` adds the entry for you).

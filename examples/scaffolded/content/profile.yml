@@ -35,5 +35,6 @@ nav:
   - { label: Publications, to: /publications/ }
   - { label: CV, to: /cv/ }
 
-# Inline Markdown, shown quietly at the bottom of every page.
-footer: Built with [vitakit](https://vitakit.anja.codes/).
+# Inline Markdown of your own, shown quietly at the bottom of every page,
+# beside vitakit's credit. For example:
+# footer: Last updated in December 2026.

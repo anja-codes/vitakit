@@ -60,6 +60,10 @@ dark header; the layouts `classic` and `centered`. A project's
 - **New components.** `VitaProfile`: portrait, name, position, affiliation
   and email, which new projects' home page uses. `VitaSocials`: the links as
   icons. `VitaIcon`: one icon. See [components](./website/components.md).
+- **vitakit's credit**, the fox and "Built with vitakit", is part of the
+  layouts' footer; `vitakit: { credit: false }` in `nuxt.config.ts` turns it
+  off. The `footer` in `content/profile.yml` is for text of your own beside
+  it.
 - **Nothing is fetched.** The themes' fonts — Inter, Source Sans 3 and Fjord
   One, every weight a family has — and the icons are part of vitakit: neither
   a visitor's browser nor the build fetches them from a font or icon service.
