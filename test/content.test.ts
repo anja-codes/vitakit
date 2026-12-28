@@ -154,11 +154,13 @@ describe('profile', () => {
       links: [],
       nav: [{ label: 'CV', url: '/cv/' }],
       footerHtml: 'Made with <em>care</em>',
+      credit: false,
     })
   })
 
   it.each([
     ['', /content\/profile\.yml: invalid/],
+    ['name: J\ncredit: "false"\n', /credit/],
     ['name: J\nemail: not-an-email\n', /email/],
     ['name: J\nurl: /relative/\n', /url/],
     ['name: J\navatar: img/me.jpg\n', /avatar/],

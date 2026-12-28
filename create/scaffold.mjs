@@ -140,9 +140,11 @@ export async function scaffold(target, answers) {
   }
   await walk(target)
 
-  // The theme and the layout: one line each, as `vitakit theme use` writes them.
+  // The theme and the layout: one line each, as `vitakit theme use` writes them;
+  // the PDF takes the colours of the theme, from its palette of the same name.
   for (const [file, from, to] of [
     ['app/assets/css/main.css', `themes/${THEMES[0]}.css`, `themes/${theme}.css`],
+    ['cv-tex/preamble.tex', `\\vitapalette{${THEMES[0]}}`, `\\vitapalette{${theme}}`],
     ['nuxt.config.ts', `layout: '${LAYOUTS[0]}'`, `layout: '${layout}'`],
   ]) {
     const path = join(target, file)

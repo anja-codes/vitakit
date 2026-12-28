@@ -67,7 +67,8 @@ The scaffold's home page does: `<VitaSection :entries="talks" :limit="3" />`.
 
 **… use another theme or layout?**
 `vitakit theme` lists them; `vitakit theme use tundra` changes how the site
-looks, `vitakit theme use --layout centered` where things are.
+looks, and the PDF's colours with it, `vitakit theme use --layout centered`
+where things are.
 [theme](../cli/theme.md), [styling](../website/styling.md#themes)
 
 **… change colours and fonts?**
@@ -146,6 +147,11 @@ and edit the copy. [Tutorial, chapter 7](./tutorial/pdf.md#a-version-for-one-app
 **… add a cover letter or a research statement?**
 Plain LaTeX in `cv-tex/prose/`, included with `\input{prose/…}`.
 [Variants and prose](../pdf/variants.md)
+
+**… change the PDF's design or colours?**
+In `cv-tex/preamble.tex`: `\vitadesign{plain}` for the original design instead
+of Folio, `\vitapalette{monochrome}` for other colours, `\definecolor{vitalink}{HTML}{175A91}`
+for one of them. [Designs](../pdf/styling.md#choosing-a-design), [colours](../pdf/styling.md#colours)
 
 **… change fonts and spacing in the PDF?**
 `cv-tex/preamble.tex`. [PDF styling](../pdf/styling.md)

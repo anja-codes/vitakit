@@ -103,6 +103,8 @@ export const profile = z.strictObject({
   nav: z.array(z.strictObject({ label: text, to: text })).default([]),
   /** Footer line; inline Markdown. */
   footer: text.optional(),
+  /** Show the vitakit credit only when explicitly enabled. */
+  credit: z.boolean().default(false),
 })
 
 export const page = z.strictObject({

@@ -143,7 +143,7 @@ const LEGACY = {
 
 describe('migrate', () => {
   it('turns groups and headings into lists, on pages, in PDFs and in the schema', async () => {
-    const root = await project(LEGACY)
+    const root = await project({ ...LEGACY, 'cv-tex/preamble.tex': '\\vitasectiontitle{talks}{Talks}\n' })
     expect((await cli(['validate'], { cwd: root })).code).toBe(1)
 
     const result = await cli(['migrate', '--yes'], { cwd: root })
@@ -156,6 +156,7 @@ describe('migrate', () => {
     expect(await read(root, 'app/pages/publications.vue')).toContain('<VitaPublications list="all" class="mt-8" />\n    <VitaPublications list="preprint-published"\n    />')
     expect(await read(root, 'cv-tex/cv.tex')).toContain('\\vitasection[Teaching]{teaching}\n\n\\vitapublications[Publications]{published}\n')
     expect(await read(root, 'cv-tex/cv.yml')).not.toContain('publications')
+    expect(await read(root, 'cv-tex/preamble.tex')).toContain('\\vitadesign{plain}')
     expect(await read(root, 'schemas/publications.ts')).toContain('  statuses: [{ id: \'published\', label: \'Papers\' }')
     const lists = await read(root, 'content/publication-lists.yml')
     for (const list of [

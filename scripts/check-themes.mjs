@@ -94,7 +94,7 @@ function check(theme, layout) {
 const combinations = THEMES.filter(theme => !values.theme || theme === values.theme)
   .flatMap(theme => LAYOUTS.filter(layout => !values.layout || layout === values.layout).map(layout => [theme, layout]))
 
-const saved = Object.fromEntries(['app/assets/css/main.css', 'nuxt.config.ts'].map(file => [file, readFileSync(join(example, file), 'utf8')]))
+const saved = Object.fromEntries(['app/assets/css/main.css', 'nuxt.config.ts', 'cv-tex/preamble.tex'].map(file => [file, readFileSync(join(example, file), 'utf8')]))
 let failed = 0
 try {
   for (const [theme, layout] of combinations) {

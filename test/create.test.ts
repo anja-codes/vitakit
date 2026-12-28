@@ -356,14 +356,15 @@ describe('a theme and a layout', () => {
     expect(LAYOUTS[0]).toBe('classic')
   })
 
-  it('are basic and classic unless chosen, and each changes one line', async () => {
+  it('are basic and classic unless chosen, and each changes one line; the theme also the PDF\'s palette', async () => {
+    const palette = async (root: string) => /^\\vitapalette\{([\w-]+)\}$/m.exec(await readFile(join(root, 'cv-tex/preamble.tex'), 'utf8'))?.[1]
     const plain = await created()
-    expect([await themeImport(plain), await layoutOption(plain)]).toEqual(['basic', 'classic'])
+    expect([await themeImport(plain), await palette(plain), await layoutOption(plain)]).toEqual(['basic', 'basic', 'classic'])
     const tundra = await created({ theme: 'tundra' })
-    expect(await themeImport(tundra)).toBe('tundra')
+    expect([await themeImport(tundra), await palette(tundra)]).toEqual(['tundra', 'tundra'])
     const before = await files(plain)
     const after = await files(tundra)
-    expect([...after.keys()].filter(name => after.get(name) !== before.get(name))).toEqual(['app/assets/css/main.css'])
+    expect([...after.keys()].filter(name => after.get(name) !== before.get(name))).toEqual(['app/assets/css/main.css', 'cv-tex/preamble.tex'])
   })
 
   it('are asked for, with the names there are, until the answer is one of them; not when given or when there is one', async () => {

@@ -28,7 +28,9 @@ layout. Without arguments, lists both and marks the ones the site uses.
   ${run.bin('vitakit', 'theme use --layout classic')}    vitakit.layout in nuxt.config.ts
 
 Your changes below the theme's import in main.css stay, and keep working with
-every theme. While \`${run.script('dev')}\` runs, saving either file is enough.`,
+every theme. While \`${run.script('dev')}\` runs, saving either file is enough.
+The PDF's palette of the same name, \\vitapalette in cv-tex/preamble.tex,
+changes with the theme while it matches the site's.`,
 
   async run(context, { positionals, values }) {
     const { io, style, root, json } = context
@@ -90,6 +92,15 @@ every theme. While \`${run.script('dev')}\` runs, saving either file is enough.`
         const after = design.importingTheme(stylesheet, from, name)!
         await ws.edit(design.STYLESHEET, after, `imports the theme "${name}"`)
         if (current.kind === 'ejected') notes.after.push(`${design.EJECTED_THEME} is no longer imported; delete it once you have what you need from it.`)
+        // The PDF's palette of the same name follows, while it followed the site.
+        const preamble = await ws.read(design.PREAMBLE)
+        if (preamble !== undefined) {
+          const following = current.kind === 'packaged' ? design.choosingPalette(preamble, current.name, name) : undefined
+          if (following !== undefined) await ws.edit(design.PREAMBLE, following, `gives the PDF the colours of "${name}"`)
+          else if (!design.pdfPalettes(preamble).some(palette => palette.name === name)) {
+            notes.after.push(`The PDF keeps its own colours. For those of "${name}", put \\vitapalette{${name}} in ${design.PREAMBLE}, after any \\vitadesign.`)
+          }
+        }
       }
     }
 

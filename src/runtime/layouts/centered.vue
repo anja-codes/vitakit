@@ -2,8 +2,8 @@
 /**
  * The layout "centered": the name in the middle of the header, the menu to its
  * left and the profile's links as icons to its right; the profile centred,
- * the portrait beside a large name; the footer centred; on small screens the menu, with the links, opens from the
- * side.
+ * the portrait beside a large name; the footer centred, with vitakit's
+ * credit; on small screens the menu, with the links, opens from the side.
  *
  * That first paragraph is what `vitakit theme` says of it. Used as the site's
  * default layout unless the project has its own `app/layouts/default.vue`;
@@ -75,13 +75,17 @@ const { menuOpen, menuButton, closeButton, openMenu, closeMenu } = useMobileMenu
       </main>
 
       <footer class="border-t border-pale">
-        <!-- One centred line: the name, then the footer from content/profile.yml;
-             on small screens one below the other. -->
-        <div class="mx-auto flex max-w-wide flex-col items-center gap-1 px-4 py-6 text-center text-sm text-muted sm:flex-row sm:items-baseline sm:justify-center sm:gap-3">
+        <!-- One centred line: the name, the footer from content/profile.yml and
+             vitakit's credit; on small screens one below the other. -->
+        <div class="mx-auto flex max-w-wide flex-col items-center gap-6 px-4 py-6 text-center text-sm text-muted sm:flex-row sm:items-baseline sm:justify-center sm:gap-3">
           <p>&copy; {{ new Date().getFullYear() }} {{ profile.name }}</p>
           <template v-if="profile.footerHtml">
             <span class="hidden text-faint sm:inline" aria-hidden="true">|</span>
             <VitaMarkdown class="text-xs text-faint" :html="profile.footerHtml" />
+          </template>
+          <template v-if="profile.credit">
+            <span class="hidden text-faint sm:inline" aria-hidden="true">|</span>
+            <VitaCredit class="text-xs text-faint" />
           </template>
         </div>
       </footer>

@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { ROOT } from './support/project'
+import { CREDIT_CSS } from '../src/cli/migrations'
 
 const THEMES = join(ROOT, 'src/themes')
 const themes = readdirSync(THEMES).filter(file => file.endsWith('.css')).map(file => file.slice(0, -4))
@@ -40,6 +41,10 @@ describe('the themes', () => {
   it.each(themes)('%s lets Tailwind see vitakit\'s layouts, and keeps its element rules below utilities', (theme) => {
     expect(source(theme)).toContain('@import "@anja.codes/vitakit/runtime/sources.css";')
     expect(source(theme)).toMatch(/@layer base \{\s*body \{/)
+  })
+
+  it.each(themes)('%s has the credit\'s rules that `migrate` gives a stylesheet of a project\'s own', (theme) => {
+    expect(source(theme)).toContain(CREDIT_CSS)
   })
 
   it.each(themes)('%s shows the pointer on every button', (theme) => {
