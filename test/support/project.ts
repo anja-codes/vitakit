@@ -16,7 +16,7 @@ export const PACKAGE_ENTRY = join(ROOT, 'src/index.ts')
 export const importPackage = (...names: string[]) => `import { ${names.join(', ')} } from '${PACKAGE_ENTRY}'\n`
 
 /** Write `files` (path -> contents) below `root`. */
-export async function writeFiles(root: string, files: Record<string, string>): Promise<void> {
+export async function writeFiles(root: string, files: Record<string, string | Uint8Array>): Promise<void> {
   for (const [path, contents] of Object.entries(files)) {
     await mkdir(dirname(join(root, path)), { recursive: true })
     await writeFile(join(root, path), contents)
@@ -24,20 +24,25 @@ export async function writeFiles(root: string, files: Record<string, string>): P
 }
 
 /** A fresh directory containing `files`, removed when the current test ends. */
-export async function project(files: Record<string, string> = {}): Promise<string> {
+export async function project(files: Record<string, string | Uint8Array> = {}): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), 'vitakit-test-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   await writeFiles(root, files)
   return root
 }
 
-/** Whether a command is installed, for tests that need a TeX distribution. */
+/**
+ * Whether a command is installed, for tests that need a TeX distribution and
+ * skip without one. With VITAKIT_REQUIRE_TEX=1, as in CI's LaTeX job, a
+ * missing command fails instead: those tests must not pass by being skipped.
+ */
 export function hasCommand(command: string, args: string[] = ['-v']): boolean {
   try {
     execFileSync(command, args, { stdio: 'ignore' })
     return true
   }
   catch {
+    if (process.env.VITAKIT_REQUIRE_TEX === '1') throw new Error(`${command} is not installed, and VITAKIT_REQUIRE_TEX=1 asks for every LaTeX test to run`)
     return false
   }
 }

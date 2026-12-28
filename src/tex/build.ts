@@ -9,11 +9,11 @@ import { spawn } from 'node:child_process'
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { existsSync, readFileSync } from 'node:fs'
 import process from 'node:process'
-import { delimiter, extname, join, resolve } from 'node:path'
+import { delimiter, extname, join, relative, resolve } from 'node:path'
 import { loadContent } from '../content'
 import { fail } from '../issues'
 import { discoverDocuments, selectEntries, validateDocumentSections, type DocumentSource } from './documents'
-import { publicationPlacementProblems } from '../placements'
+import { publicationPlacementProblems, stripComment } from '../placements'
 import { discoverSections } from '../sections'
 import { bundledTexDir, emitDocument, SITE_PATH_HELP } from './emit'
 import { escapeTex, escapeUrl } from './escape'
@@ -164,6 +164,41 @@ function portraitLine(content: VitakitContent, document: DocumentSource, cvDir: 
   return [`\\vitaportrait{../public${path}}`]
 }
 
+/** Commands of the class that a class ejected before them does not define. */
+const NEWER_COMMANDS = ['vitadesign', 'vitapalette']
+
+/**
+ * A class ejected before `\vitadesign` and `\vitapalette` would stop with
+ * `Undefined control sequence` where the document, or a file it inputs such
+ * as preamble.tex, uses them. Say what to do instead.
+ */
+function checkEjectedClass(document: DocumentSource, cvDir: string): void {
+  const ejected = join(cvDir, CLASS_FILE)
+  if (!existsSync(ejected)) return
+  const cls = readFileSync(ejected, 'utf8')
+  const missing = NEWER_COMMANDS.filter(command => !cls.includes(`\\${command}`))
+  if (!missing.length) return
+  const seen = new Set<string>()
+  const visit = (file: string): void => {
+    if (seen.has(file) || !existsSync(file)) return
+    seen.add(file)
+    const lines = readFileSync(file, 'utf8').split('\n').map(stripComment)
+    for (const [index, line] of lines.entries()) {
+      const command = missing.find(name => new RegExp(`\\\\${name}(?![a-zA-Z@])`).test(line))
+      if (command) {
+        fail(`${relative(join(cvDir, '..'), file)}:${index + 1}`, `\\${command} is not defined by cv-tex/${CLASS_FILE}: it was ejected `
+          + `from an earlier vitakit. Run vitakit eject vitakit-cv.cls --force for the current class (your copy is kept as a backup), `
+          + 'or remove the line')
+      }
+      for (const match of line.matchAll(/\\(?:input|include)\s*\{([^{}]+)\}/g)) {
+        const name = match[1]!.trim()
+        visit(join(cvDir, name.endsWith('.tex') ? name : `${name}.tex`))
+      }
+    }
+  }
+  visit(document.texFile)
+}
+
 /** Rewrites `url = {/papers/x.pdf}` to an absolute URL below the site's address. */
 function siteUrlSourcemap(siteUrl: string): string[] {
   const base = siteUrl.replace(/\/?$/, '/')
@@ -185,6 +220,7 @@ async function buildDocument(
   options: BuildOptions,
   cvDir: string,
 ): Promise<void> {
+  checkEjectedClass(document, cvDir)
   const outDir = join(cvDir, 'generated', document.name)
   const lists = [...new Set(document.publications.map(placement => placement.list))]
   const written = await emitDocument({

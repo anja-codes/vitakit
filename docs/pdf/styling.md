@@ -12,8 +12,9 @@ a preamble works.
 
 ## Choosing a design
 
-**New projects** use **Folio**: a navy name, small-cap section headings and a thin
-line whose darker part spans the date column.
+**New projects** use **Folio**: the name in the colour of the website's theme,
+small-cap section headings and a thin line whose stronger part spans the date
+column.
 
 ![Folio: the name, contact details and first three academic appointments](./folio.webp)
 
@@ -31,14 +32,27 @@ Folio, put `\vitadesign{folio}` before your styling commands, or change
 `plain` to `folio` if `vitakit migrate` has added the line for you.
 
 Nothing here changes your website. If you have an older copy of `cv-tex/vitakit-cv.cls`,
-it still takes precedence; the new commands need the new class.
+it still takes precedence, and the build stops where the preamble uses a command
+it lacks: `vitakit eject vitakit-cv.cls --force` gets the current class and
+keeps yours as a backup.
 
 ## Colours
 
-Each design starts with its own palette: `basic` (deep blues) for Folio,
-`plain` (black headings, grey dates and blue links) for Plain. To change only
-the colours, put `\vitapalette` **after** any `\vitadesign` line. Try
-`monochrome` for printing without colour, or `tundra` for plum and slate:
+A palette sets every colour at once. Put `\vitapalette` **after** any
+`\vitadesign` line: a design brings its own palette, `basic` for Folio and
+`plain` for Plain, which would replace yours.
+
+| Palette | Colours |
+|---|---|
+| `basic` | the website's theme `basic`: dark grey, with the name and links in blue |
+| `tundra` | the website's theme `tundra`: aubergine, with the name and links in mulberry and slate for details |
+| `monochrome` | black and greys, for printing without colour |
+| `plain` | Plain's: black, grey dates and blue links |
+
+The palettes named after a website theme have its colours, so the PDF and the
+site match. A new project starts with the palette of the theme it was created
+with, and [`vitakit theme use`](../cli/theme.md) changes the palette along with the
+theme while the two match:
 
 ```tex
 \vitapalette{tundra}
@@ -51,14 +65,18 @@ own. Write six hexadecimal digits without the `#`:
 \definecolor{vitalink}{HTML}{175A91}
 ```
 
-| Colour | Used for |
-|---|---|
-| `vitaprimary` | Your name and the strong part of Folio’s line |
-| `vitaheading` | Section headings |
-| `vitalink` | URLs and internal links |
-| `vitaink` | Body text |
-| `vitamuted` | Position and affiliation, dates, notes |
-| `vitarule` | Line below the header |
+| Colour | Used for | From the website's token |
+|---|---|---|
+| `vitaprimary` | Your name and the strong part of Folio’s line | `--color-primary` |
+| `vitaheading` | Section headings | `--color-ink` |
+| `vitalink` | URLs and internal links | `--color-primary` |
+| `vitaink` | Body text | `--color-ink` |
+| `vitamuted` | Position and affiliation, dates, notes | `--color-muted` |
+| `vitarule` | Line below the header | `--color-faint`; the site's borders, `--color-pale`, are too light for a hairline on paper |
+
+The palettes take the theme's colours as vitakit ships them: changing a
+[token](../website/styling.md#tokens) in `main.css` does not reach the PDF. For
+that, set the same colour with `\definecolor` here.
 
 ## The macros
 

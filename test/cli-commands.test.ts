@@ -409,12 +409,15 @@ describe('theme', () => {
     expect(json.layout).toEqual({ kind: 'packaged', name: 'classic', configured: true })
   })
 
-  it('use changes the import in main.css and nothing else, and says when there is nothing to change', async () => {
+  it('use changes the import in main.css and the PDF\'s palette, and says when there is nothing to change', async () => {
     const root = await project()
     const before = await read(root, 'app/assets/css/main.css')
+    const preamble = await read(root, 'cv-tex/preamble.tex')
     const result = await cli(['theme', 'use', 'tundra', '--yes'], { cwd: root })
     expect(result.code, result.err).toBe(0)
     expect(await read(root, 'app/assets/css/main.css')).toBe(before.replace(THEME_IMPORT('basic'), THEME_IMPORT('tundra')))
+    expect(await read(root, 'cv-tex/preamble.tex')).toBe(preamble.replace('\\vitapalette{basic}', '\\vitapalette{tundra}'))
+    expect(result.out).toContain('gives the PDF the colours of "tundra"')
     expect((await cli(['theme'], { cwd: root })).out).toMatch(/●\s+tundra/)
     const again = await cli(['theme', 'use', 'tundra', '--layout', 'classic'], { cwd: root })
     expect(again.out).toContain('The site uses the theme "tundra" already.')
@@ -432,6 +435,28 @@ describe('theme', () => {
     const result = await cli(args, { cwd: await project() })
     expect(result.code).toBe(code)
     expect(result.err).toContain(message)
+  })
+
+  it.each([
+    ['a palette of its own', (source: string) => source.replace('\\vitapalette{basic}', '\\vitapalette{monochrome}')],
+    ['no palette, from before palettes', (source: string) => source.replace('\\vitapalette{basic}', '% \\vitapalette{basic}')],
+    ['two palettes', (source: string) => `${source}\\vitapalette{basic}\n`],
+  ])('use leaves a PDF with %s its colours, and says how to get the theme\'s', async (_case, change) => {
+    const root = await project({ 'cv-tex/preamble.tex': change })
+    const preamble = await read(root, 'cv-tex/preamble.tex')
+    const result = await cli(['theme', 'use', 'tundra', '--yes'], { cwd: root })
+    expect(result.code, result.err).toBe(0)
+    expect(await read(root, 'cv-tex/preamble.tex')).toBe(preamble)
+    expect(result.out).toContain('The PDF keeps its own colours. For those of "tundra", put \\vitapalette{tundra} in cv-tex/preamble.tex, after any \\vitadesign.')
+  })
+
+  it('use says nothing of the PDF that has the theme\'s colours already, or a project without one', async () => {
+    const chosen = await project({ 'cv-tex/preamble.tex': source => source.replace('\\vitapalette{basic}', '\\vitapalette{tundra}') })
+    expect((await cli(['theme', 'use', 'tundra', '--yes'], { cwd: chosen })).out).not.toContain('PDF')
+    const websiteOnly = await project({ 'cv-tex/preamble.tex': null })
+    const result = await cli(['theme', 'use', 'tundra', '--yes'], { cwd: websiteOnly })
+    expect(result.code, result.err).toBe(0)
+    expect(result.out).not.toContain('PDF')
   })
 
   it('use replaces an ejected theme only with --force, and keeps the copy', async () => {

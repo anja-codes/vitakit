@@ -31,6 +31,9 @@ themes your installed vitakit has. Every theme defines the same
 [tokens](#tokens) and styles the same [classes](#classes), so your changes
 below the import keep working with any of them.
 
+The PDF has a [palette](../pdf/styling.md#colours) of the same name for every
+theme, in its colours; `vitakit theme use` switches it along with the theme.
+
 ## Tokens
 
 The theme starts with design tokens. The layout, the pages and the theme's rules

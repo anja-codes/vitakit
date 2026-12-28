@@ -184,7 +184,17 @@ them at the next build. More in [variants and prose](../../pdf/variants.md).
 ## Styling
 
 The look of every document is in `cv-tex/preamble.tex`, which is yours: fonts,
-margins, how a heading or an entry is typeset. See [PDF
-styling](../../pdf/styling.md).
+margins, how a heading or an entry is typeset. It starts with two lines:
+
+```tex
+\vitadesign{folio}
+\vitapalette{basic}
+```
+
+Folio is the design, Plain the other one. The palette has the colours of the
+website's theme, `basic`, and `vitakit theme use` would change it along with
+the theme. The link colour Lena gave the site in `main.css` stays on the site;
+for the PDF, `\definecolor{vitalink}{HTML}{…}` below the palette sets it. See
+[PDF styling](../../pdf/styling.md).
 
 **Next:** [check and publish](./publish.md).

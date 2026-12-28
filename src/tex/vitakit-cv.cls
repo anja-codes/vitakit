@@ -67,6 +67,9 @@
 %% --- colours --------------------------------------------------------------
 %% Choose a palette in preamble.tex, then override any colour with \definecolor.
 %% Each palette sets all six colours, so switching leaves no earlier tint behind.
+%% basic and tundra are the website's themes of the same name: primary for the
+%% name and links, ink for text and headings, muted, and faint for the rule. A
+%% test checks them against src/themes/<name>.css.
 \newcommand{\vita@colours}[6]{%
   \definecolor{vitaprimary}{HTML}{#1}% name and accents
   \definecolor{vitaheading}{HTML}{#2}% section headings
@@ -75,8 +78,8 @@
   \definecolor{vitamuted}{HTML}{#5}% tagline, dates and notes
   \definecolor{vitarule}{HTML}{#6}}% header rule
 \newcommand{\vita@palette@plain}{\vita@colours{000000}{000000}{1D4ED8}{000000}{555555}{000000}}
-\newcommand{\vita@palette@basic}{\vita@colours{153E63}{214D72}{175A91}{181C21}{505B66}{9EB4C8}}
-\newcommand{\vita@palette@tundra}{\vita@colours{763671}{28373E}{763671}{1D1128}{405864}{91ABB7}}
+\newcommand{\vita@palette@basic}{\vita@colours{0C60A3}{171717}{0C60A3}{171717}{525252}{A1A1A1}}
+\newcommand{\vita@palette@tundra}{\vita@colours{763671}{1D1128}{763671}{1D1128}{3B515B}{6F8B97}}
 \newcommand{\vita@palette@monochrome}{\vita@colours{000000}{000000}{000000}{000000}{444444}{777777}}
 \newcommand{\vitapalette}[1]{%
   \ifcsname vita@palette@#1\endcsname

@@ -91,12 +91,19 @@ adds `\vitadesign{plain}` before your own styling, with examples of how to
 change the colours. To try Folio, change `plain` to `folio`, rebuild the PDF
 and check the page breaks. Change it back to undo.
 
+The colours stay Plain's too. Once your site uses one of vitakit's themes,
+`\vitapalette{basic}` or `\vitapalette{tundra}` below the design line gives the
+PDF [the same colours](../pdf/styling.md#colours), and `vitakit theme use`
+keeps them in step from then on.
+
 Already chosen a design or palette? The preamble stays as it is. With an
 unusual setup, leave it alone or put `\vitadesign{folio}` before your own
 styling if your document uses the new class. If you have your own
 `cv-tex/vitakit-cv.cls`, neither file is replaced. To get the new commands,
 [update your copy](./eject.md) with `vitakit eject vitakit-cv.cls --force`
-and compare it with the backup before reapplying your changes.
+and compare it with the backup before reapplying your changes. Until then, the
+build stops where a document or the preamble uses `\vitadesign` or
+`\vitapalette`, and says so.
 
 ### The website
 
