@@ -147,7 +147,6 @@ export default defineConfig({
     siteTitle: false,
     nav: [
       { text: "Guide", link: "/guide/tutorial/", activeMatch: "^/guide/" },
-      { text: "Live preview", link: "/preview/", target: "_self" },
       { text: "CLI", link: "/cli/", activeMatch: "^/cli/" },
       { text: "Content", link: "/content/", activeMatch: "^/content/" },
       { text: "Website", link: "/website/", activeMatch: "^/website/" },

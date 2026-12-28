@@ -87,6 +87,7 @@ async function copy() {
         <summary>Use this design on my site</summary>
         <p>Run this in your project folder:</p>
         <code>{{ command }}</code>
+        <p>If your PDF palette matches your current theme, it changes too.</p>
         <div class="actions">
           <button @click="copy">Copy command</button>
           <a :href="`${docs}website/styling`">Edit files instead →</a>

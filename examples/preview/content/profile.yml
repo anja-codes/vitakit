@@ -13,4 +13,5 @@ nav:
   - { label: Research, to: /research/ }
   - { label: Publications, to: /publications/ }
   - { label: CV, to: /cv/ }
-footer: A fictional profile built with [vitakit](https://vitakit.anja.codes/).
+footer: This is a fictional academic profile.
+credit: true

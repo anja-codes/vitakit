@@ -14,9 +14,8 @@ hero:
       text: Start the tutorial
       link: /guide/tutorial/
     - theme: alt
-      text: Live preview
-      link: /preview/
-      target: _self
+      text: Concepts
+      link: /guide/concepts
     - theme: alt
       text: How do I …?
       link: /guide/how-do-i
