@@ -17,7 +17,7 @@ export default defineNuxtConfig({
     // Saving this file restarts the dev server by itself. An
     // app/layouts/default.vue of your own wins over it; `vitakit eject
     // layout` writes this one there.
-    layout: 'classic',
+    layout: 'centered',
   },
 
   // Formulas are rendered at build time; vitakit adds the matching KaTeX
