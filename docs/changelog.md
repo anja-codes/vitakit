@@ -8,10 +8,15 @@ notes are on [GitHub](https://github.com/anja-codes/vitakit/releases).
 
 ## Unreleased
 
+- **Folio** is the new default PDF design. Existing CVs using the bundled
+  class get the new look too; check page breaks after updating. For the
+  previous appearance, put `\vitadesign{plain}` in `cv-tex/preamble.tex`.
+  Both designs support [colour palettes](./pdf/styling.md#colours).
+
 - A PDF can show a portrait beside its header: `portrait: true` in
   `cv-tex/<document>.yml` uses `avatar` from `content/profile.yml`, and a path
-  such as `portrait: /img/print.jpg` uses another image. Off by default, so
-  existing documents do not change. See [portrait](./pdf/index.md#portrait).
+  such as `portrait: /img/print.jpg` uses another image. Off by default.
+  See [portrait](./pdf/index.md#portrait).
   A class ejected before this version needs `vitakit eject vitakit-cv.cls --force`
   first; the build says so.
 

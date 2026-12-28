@@ -23,12 +23,12 @@ ${preamble}
   return execFileSync('pdflatex', ['-halt-on-error', '-interaction=nonstopmode', 'sample.tex'], { cwd: root, encoding: 'utf8' })
 }
 
-describe.skipIf(!hasCommand('pdflatex', ['--version']))('CV colours', () => {
-  it('starts plain, resets every colour on switching and accepts individual overrides', async () => {
+describe.skipIf(!hasCommand('pdflatex', ['--version']))('CV designs and colours', () => {
+  it('uses Folio by default and lets a palette or a single colour override the design', async () => {
     const output = await compile(String.raw`
 \newcommand{\showcolour}[1]{\convertcolorspec{named}{#1}{HTML}\result\typeout{#1=\result}}
-\showcolour{vitalink}
-\vitapalette{basic}\showcolour{vitaheading}
+\showcolour{vitaheading}
+\vitadesign{plain}\showcolour{vitalink}
 \vitapalette{tundra}\showcolour{vitaprimary}
 \vitapalette{monochrome}\showcolour{vitalink}
 \vitapalette{plain}\showcolour{vitarule}
@@ -39,6 +39,18 @@ describe.skipIf(!hasCommand('pdflatex', ['--version']))('CV colours', () => {
     expect(output).toContain('vitalink=000000')
     expect(output).toContain('vitarule=000000')
     expect(output).toContain('vitalink=662255')
+  })
+
+  it('can return to Folio after choosing Plain', async () => {
+    const output = await compile(String.raw`
+\vitadesign{plain}
+\vitadesign{folio}
+\convertcolorspec{named}{vitaprimary}{HTML}\result\typeout{name=\result}`)
+    expect(output).toContain('name=153E63')
+  })
+
+  it('explains an unknown design', async () => {
+    await expect(compile('\\vitadesign{folioo}')).rejects.toMatchObject({ stdout: expect.stringContaining("Unknown design 'folioo'") })
   })
 
   it('explains an unknown palette', async () => {

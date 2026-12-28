@@ -85,7 +85,6 @@
     \ClassError{vitakit-cv}{Unknown palette '#1'. Choose plain, basic, tundra or monochrome}{Check the name in your preamble.}%
   \fi}
 \@onlypreamble\vitapalette
-\vitapalette{plain}
 \AtBeginDocument{\color{vitaink}}
 \hypersetup{colorlinks=true, urlcolor=vitalink, linkcolor=vitalink, pdfborder={0 0 0}}
 
@@ -108,10 +107,45 @@
 \setlength{\vitaportraitheight}{3cm}
 \newsavebox{\vita@portraitbox}
 
+%% --- design ---------------------------------------------------------------
+%% The strong part of Folio's rule lines up with the start of the entry text.
+\newcommand{\vita@datewidth}{7em}
+\newcommand{\vita@design@folio}{%
+  \vitapalette{basic}%
+  \def\vita@nameformat{\raggedright\fontsize{26}{30}\selectfont}%
+  \def\vita@taglinegap{0.3em}%
+  \def\vita@contactgap{0.25em}%
+  \def\vita@divider{%
+    \noindent\hbox to \linewidth{%
+      \color{vitaprimary}\rule{\vita@datewidth}{1.8pt}%
+      \color{vitarule}\leaders\hrule height 0.45pt\hfill}\par}%
+  \titleformat{\section}{\large\scshape\color{vitaheading}}{}{0pt}{}%
+  %% Keep publication groups smaller than the section above them.
+  \titleformat*{\subsection}{\normalfont\normalsize\bfseries}%
+  \titlespacing*{\section}{0pt}{1.25em}{0.48em}}
+\newcommand{\vita@design@plain}{%
+  \vitapalette{plain}%
+  \def\vita@nameformat{\LARGE\bfseries}%
+  \def\vita@taglinegap{0.2em}%
+  \def\vita@contactgap{0.2em}%
+  \def\vita@divider{{\color{vitarule}\hrule}\vspace{1.5em}}%
+  \titleformat{\section}{\large\bfseries\color{vitaheading}}{}{0pt}{}%
+  \titleformat*{\subsection}{\normalfont\large\bfseries}%
+  \titlespacing*{\section}{0pt}{1.4em}{0.6em}}
+%% A design sets its own default palette. Choose it before any overrides.
+\newcommand{\vitadesign}[1]{%
+  \ifcsname vita@design@#1\endcsname
+    \csname vita@design@#1\endcsname
+  \else
+    \ClassError{vitakit-cv}{Unknown design '#1'. Choose folio or plain}{Check the name in your preamble.}%
+  \fi}
+\@onlypreamble\vitadesign
+\vitadesign{folio}
+
 \newcommand{\vita@headertext}{%
-  \noindent{\LARGE\bfseries\color{vitaprimary}\vita@name}\par
-  \ifx\vita@tagline\empty\else\vspace{0.2em}\noindent{\color{vitamuted}\vita@tagline}\par\fi
-  \ifx\vita@contact\empty\else\vspace{0.2em}\noindent{\small\vita@contact}\par\fi}
+  \noindent{\vita@nameformat\color{vitaprimary}\vita@name\par}%
+  \ifx\vita@tagline\empty\else\vspace{\vita@taglinegap}\noindent{\color{vitamuted}\vita@tagline}\par\fi
+  \ifx\vita@contact\empty\else\vspace{\vita@contactgap}\noindent{\small\vita@contact}\par\fi}
 
 %% Name, tagline and contact line; with a portrait, those on the left and the
 %% portrait on the right, both aligned at the top.
@@ -130,15 +164,10 @@
       \vspace{0pt}\usebox{\vita@portraitbox}
     \end{minipage}\par
   \fi
-  \vspace{1em}{\color{vitarule}\hrule}\vspace{1.5em}
+  \vspace{1em}\vita@divider
   \endgroup}
 
 %% --- sections ------------------------------------------------------------
-%% Section headings are real \section commands, so the table of contents and
-%% PDF bookmarks work as usual.
-\titleformat{\section}{\large\bfseries\color{vitaheading}}{}{0pt}{}
-\titlespacing*{\section}{0pt}{1.4em}{0.6em}
-
 %% Per-document heading overrides: \vitasectiontitle{teaching}{Courses taught}
 \newcommand{\vitasectiontitle}[2]{\expandafter\def\csname vita@title@#1\endcsname{#2}}
 \newcommand{\vita@titlefor}[1]{%
@@ -146,7 +175,7 @@
 
 \newenvironment{vitaentries}
   {\begin{list}{}{%
-     \setlength{\leftmargin}{7em}\setlength{\labelwidth}{6.4em}%
+     \setlength{\leftmargin}{\vita@datewidth}\setlength{\labelwidth}{6.4em}%
      \setlength{\labelsep}{0.6em}\setlength{\itemsep}{0.5em}%
      \setlength{\parsep}{0pt}\setlength{\topsep}{0.3em}%
      \renewcommand{\makelabel}[1]{\small\color{vitamuted}##1\hfill}}}

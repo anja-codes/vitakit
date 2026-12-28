@@ -10,12 +10,32 @@ a preamble works.
 \geometry{margin=2cm}
 ```
 
+## Choosing a design
+
+**Folio** is the default: a navy name, small-cap section headings and a thin
+line whose darker part spans the date column.
+
+![Folio: the name, contact details and first three academic appointments](./folio.webp)
+
+Prefer **Plain**, the original CV with bold headings and a simple black line?
+Put this in `cv-tex/preamble.tex` and rebuild the PDF:
+
+```tex
+\vitadesign{plain}
+```
+
+![Plain: the same CV with black headings and blue links](./plain.webp)
+
+Remove that line (or change `plain` to `folio`) to switch back. Nothing here
+changes your website. If you have an older copy of `cv-tex/vitakit-cv.cls`,
+it still takes precedence; the new commands need the new class.
+
 ## Colours
 
-Choose a palette in `cv-tex/preamble.tex` and rebuild the PDF. This does not
-change your website. Leave the line out for the original **plain** CV (black
-headings, grey dates and blue links), or use `monochrome` for black links and
-grey details. `basic` uses deep blues; `tundra` pairs plum with slate.
+Each design starts with its own palette: `basic` (deep blues) for Folio,
+`plain` (black headings, grey dates and blue links) for Plain. To change only
+the colours, put `\vitapalette` **after** any `\vitadesign` line. Try
+`monochrome` for printing without colour, or `tundra` for plum and slate:
 
 ```tex
 \vitapalette{tundra}
@@ -30,7 +50,7 @@ own. Write six hexadecimal digits without the `#`:
 
 | Colour | Used for |
 |---|---|
-| `vitaprimary` | Your name |
+| `vitaprimary` | Your name and the strong part of Folio’s line |
 | `vitaheading` | Section headings |
 | `vitalink` | URLs and internal links |
 | `vitaink` | Body text |
@@ -64,8 +84,8 @@ is a `\section`. To change the groups' headings, redefine that heading in
 `preamble.tex`:
 
 ```tex
-% the groups' headings (Published, Preprints, …) in the size of the text
-\defbibheading{subbibliography}[\refname]{\subsection*{\normalsize #1}}
+% the groups' headings (Published, Preprints, …) in italics
+\defbibheading{subbibliography}[\refname]{\subsection*{\normalfont\itshape #1}}
 ```
 
 Anything can go around `#1`: `\small`, `\itshape`, `\color{vitamuted}`, a
