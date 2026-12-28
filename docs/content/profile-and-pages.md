@@ -74,6 +74,11 @@ Anything else gets the `link` icon. The icons are bundled with your site — no
 icon is fetched from anywhere when someone visits it. To show a platform vitakit
 does not know, use an SVG of your own as above, or ask for it to be added.
 
+The platforms' logos are from [Simple Icons](https://simpleicons.org) (CC0) and
+remain trademarks of their owners; the `link` icon is from
+[Tabler Icons](https://tabler.io/icons) (MIT). Both licences ship with vitakit,
+in `runtime/icons.LICENSE.md`.
+
 ## `content/pages/*.md`
 
 The file name is the route: `research.md` → `/research/`, `index.md` → `/`.

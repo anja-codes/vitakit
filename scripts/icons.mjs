@@ -6,6 +6,9 @@
  * The platforms' icons are Simple Icons (CC0 1.0), the fallback `link` is
  * Tabler's (MIT); both come from their Iconify packages, which are only dev
  * dependencies: the result is committed, and a project never fetches an icon.
+ * Next to it, `icons.LICENSE.md`: where they come from, and Tabler's licence,
+ * which goes with every copy (`licenses/tabler-icons.LICENSE`, as in Tabler's
+ * repository; the Iconify package does not include it).
  *
  *   node scripts/icons.mjs [--check]
  *
@@ -19,6 +22,8 @@ import { FALLBACK_ICON, PLATFORMS } from '../src/socials.ts'
 
 const require = createRequire(import.meta.url)
 const target = fileURLToPath(new URL('../src/runtime/icons.json', import.meta.url))
+const licenseTarget = fileURLToPath(new URL('../src/runtime/icons.LICENSE.md', import.meta.url))
+const tablerLicense = fileURLToPath(new URL('./licenses/tabler-icons.LICENSE', import.meta.url))
 
 function icon(set, name) {
   const data = set.icons[name] ?? (set.aliases?.[name] && set.icons[set.aliases[name].parent])
@@ -55,14 +60,35 @@ const collection = {
 }
 
 const written = `${JSON.stringify(collection, null, 2)}\n`
+const license = [
+  '# The icons in icons.json',
+  '',
+  'Written by `scripts/icons.mjs`; do not edit.',
+  '',
+  `The platforms' icons — ${PLATFORMS.map(platform => platform.label).join(', ')} — are from`,
+  `${credit('simple-icons')}: dedicated to the public domain, with no conditions.`,
+  'The logos remain trademarks of their owners; vitakit shows them only to link',
+  'to a profile on the platform each one stands for, which implies no endorsement.',
+  '',
+  `The icon "${FALLBACK_ICON}" is from ${credit('tabler')}, under this licence:`,
+  '',
+  '```',
+  (await readFile(tablerLicense, 'utf8')).trimEnd(),
+  '```',
+  '',
+].join('\n')
+
 if (process.argv.includes('--check')) {
-  const committed = await readFile(target, 'utf8').catch(() => '')
-  if (committed !== written) {
-    console.error('src/runtime/icons.json is not what scripts/icons.mjs writes. Run `node scripts/icons.mjs`.')
+  const stale = []
+  if (await readFile(target, 'utf8').catch(() => '') !== written) stale.push('src/runtime/icons.json')
+  if (await readFile(licenseTarget, 'utf8').catch(() => '') !== license) stale.push('src/runtime/icons.LICENSE.md')
+  if (stale.length) {
+    console.error(`${stale.join(' and ')} ${stale.length > 1 ? 'are' : 'is'} not what scripts/icons.mjs writes. Run \`node scripts/icons.mjs\`.`)
     process.exit(1)
   }
-  console.log('src/runtime/icons.json is up to date.')
+  console.log('src/runtime/icons.json and icons.LICENSE.md are up to date.')
 } else {
   await writeFile(target, written)
-  console.log(`Wrote src/runtime/icons.json (${Object.keys(collection.icons).length} icons).`)
+  await writeFile(licenseTarget, license)
+  console.log(`Wrote src/runtime/icons.json (${Object.keys(collection.icons).length} icons) and icons.LICENSE.md.`)
 }

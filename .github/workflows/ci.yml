@@ -53,3 +53,43 @@ jobs:
         with:
           name: example-cv
           path: examples/scaffolded/cv-tex/cv.pdf
+
+  # The themes and layouts in src/, listed for the matrix below: a new one is
+  # built here without changing this file.
+  combinations:
+    name: Themes and layouts
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: list
+        run: echo "matrix=$(node scripts/check-themes.mjs --list)" >> "$GITHUB_OUTPUT"
+
+  # The example in every theme × layout: it builds, nothing is fetched, and the
+  # layout's classes and the theme's tokens meet in the CSS.
+  themes:
+    name: ${{ matrix.theme }} × ${{ matrix.layout }}
+    needs: [package, combinations]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.combinations.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @anja.codes/vitakit build
+      - run: node scripts/check-themes.mjs --theme ${{ matrix.theme }} --layout ${{ matrix.layout }}
+      # The built site, to look at: download and open index.html with any static server.
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: site-${{ matrix.theme }}-${{ matrix.layout }}
+          path: examples/scaffolded/.output/public
+          retention-days: 7
+          if-no-files-found: ignore

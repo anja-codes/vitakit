@@ -31,6 +31,7 @@ const required = [
   'dist/runtime/composables/useVitakit.ts',
   'dist/runtime/layouts/classic.vue',
   'dist/runtime/icons.json',
+  'dist/runtime/icons.LICENSE.md',
   // Imported from a project's stylesheet, through package.json#exports.
   'dist/runtime/sources.css',
   'dist/themes/basic.css',

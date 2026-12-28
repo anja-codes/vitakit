@@ -73,6 +73,7 @@
     "check": "pnpm typecheck && pnpm build && node scripts/check-dist.mjs && node scripts/icons.mjs --check && node scripts/fonts.mjs --check && pnpm test && pnpm example:check",
     "check:dist": "node scripts/check-dist.mjs",
     "icons": "node scripts/icons.mjs",
+    "check:themes": "node scripts/check-themes.mjs",
     "fonts": "node scripts/fonts.mjs",
     "prepublishOnly": "pnpm check",
     "example": "node scripts/generate-example.mjs",
