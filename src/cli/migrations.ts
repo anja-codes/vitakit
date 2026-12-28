@@ -13,10 +13,11 @@ import { isMap, isScalar, parse as parseYaml, parseDocument } from 'yaml'
 import { defaultPublications, loadPublicationsSchema } from '../bibliography'
 import { importProjectModule } from '../issues'
 import { addPublicationList, publicationListYaml } from '../edit/yaml'
-import { renamePublicationsSettings } from '../edit/typescript'
+import { nuxtConfigOption, renamePublicationsSettings, setNuxtConfigOption } from '../edit/typescript'
 import { publicationsElements, type PublicationsElement } from '../edit/vue'
 import { findPdfPlacements } from '../placements'
 import { LISTS_FILE, LISTS_HEADER } from '../publication-lists'
+import { STYLESHEET, themeOf } from '../design'
 import type { Workspace } from './plan'
 
 export interface MigrationNotes {
@@ -309,5 +310,101 @@ export async function migrateSectionComponents(root: string, ws: Workspace, note
     if (CAST.test(source)) {
       notes.after.push(`${file} casts entries to types of its own (as …). They still work, but its entries are typed by their schema now; the casts can go, and fields read as written, e.g. entry.<group>.<field>.`)
     }
+  }
+}
+
+/** The footer `create` wrote before vitakit's credit was a component, with its comment. */
+const FOOTER_COMMENT = '# Inline Markdown, shown quietly at the bottom of every page.'
+const CREDIT_FOOTERS = [
+  'Built with [vitakit](https://github.com/anja-codes/vitakit).',
+  'Built with [vitakit](https://vitakit.anja.codes/).',
+]
+/** The line of the layout `create` wrote (0.2 to 0.5) that shows the footer, and what replaces it. */
+const FOOTER_LINE = '<VitaMarkdown class="ml-auto text-xs text-neutral-400" :html="profile.footerHtml" />'
+const CREDIT_LINE = '<VitaCredit class="ml-auto text-xs text-neutral-400" />'
+
+/** The credit's rules, as every theme has them; for a stylesheet of the project's own. */
+export const CREDIT_CSS = `.vita-credit {
+  @apply relative inline-block;
+  padding-right: 2em;
+}
+.vita-credit__logo {
+  @apply absolute right-0 -scale-x-100;
+  bottom: 0.2em;
+  width: 3.6em;
+  height: 2.2em;
+}`
+
+const NEW_FOOTER_COMMENT = [
+  "# Inline Markdown of your own, shown quietly at the bottom of every page,",
+  "# beside vitakit's credit. For example:",
+  '# footer: Last updated in December 2026.',
+]
+
+/**
+ * vitakit's credit is a component the layouts show, `VitaCredit`. A footer
+ * that is still the credit `create` wrote goes, with its comment, and the
+ * layout shows the credit instead: vitakit's do by themselves; in the layout
+ * `create` wrote, the line showing the footer becomes `<VitaCredit />`, and a
+ * stylesheet of the project's own gets the credit's rules. A layout of the
+ * project's own whose footer line is not that one is left alone, and so is
+ * the footer. A footer of the project's own stays, and
+ * `vitakit: { credit: false }` keeps the credit from showing beside it. No
+ * footer, or a `credit` already set, is left as it is.
+ */
+export async function migrateFooterCredit(root: string, ws: Workspace, notes: MigrationNotes): Promise<void> {
+  const profilePath = ['content/profile.yml', 'content/profile.yaml'].find(path => ws.exists(path))
+  const configPath = ['nuxt.config.ts', 'nuxt.config.mts', 'nuxt.config.js', 'nuxt.config.mjs'].find(path => ws.exists(path))
+  if (!profilePath || !configPath) return
+  const config = (await ws.read(configPath))!
+  // `credit` set already, as true or false (which reads as "not a string"):
+  // decided. A config that cannot be read goes on: the footer can still be
+  // seen to, and what the config needs is said.
+  const credit = nuxtConfigOption(config, 'vitakit', 'credit')
+  if (credit.ok ? credit.value !== undefined : /is not written as a string$/.test(credit.reason)) return
+
+  const profile = (await ws.read(profilePath))!
+  const document = parseDocument(profile)
+  const footer = document.get('footer')
+  if (typeof footer !== 'string') return
+
+  if (CREDIT_FOOTERS.includes(footer.trim())) {
+    const layoutPath = 'app/layouts/default.vue'
+    if (ws.exists(layoutPath)) {
+      // The layout create wrote: its line showing the footer becomes the credit.
+      const layout = (await ws.read(layoutPath))!
+      const layoutLines = layout.split('\n')
+      const at = layoutLines.findIndex(line => line.trim() === FOOTER_LINE)
+      if (at === -1) {
+        notes.after.push(`By hand: your footer in ${profilePath} is vitakit's credit, and ${layoutPath} is a layout of your own, which shows the footer in a way \`migrate\` does not know; both stay. For vitakit's credit with the fox, put <VitaCredit /> where your layout shows the footer, and delete the footer from ${profilePath}.`)
+        return
+      }
+      layoutLines[at] = layoutLines[at]!.replace(FOOTER_LINE, CREDIT_LINE)
+      await ws.edit(layoutPath, layoutLines.join('\n'), "shows vitakit's credit, VitaCredit, where it showed the footer")
+      const theme = await themeOf(root)
+      const stylesheet = await ws.read(STYLESHEET)
+      if (theme.kind === 'own' && stylesheet !== undefined && !stylesheet.includes('.vita-credit')) {
+        const css = `${stylesheet.trimEnd()}\n\n/* vitakit's credit in the footer: the fox leaping back over "vitakit"; added\n   by \`vitakit migrate\`, as vitakit's themes have it. */\n${CREDIT_CSS}\n`
+        await ws.edit(STYLESHEET, css, "the rules for vitakit's credit, as its themes have them")
+      }
+    }
+    const lines = profile.split('\n')
+    const at = lines.findIndex(line => /^footer\s*:/.test(line))
+    if (at === -1) return
+    const commented = at > 0 && lines[at - 1]!.trim() === FOOTER_COMMENT
+    lines.splice(commented ? at - 1 : at, commented ? 2 : 1, ...NEW_FOOTER_COMMENT)
+    await ws.edit(profilePath, lines.join('\n'), "vitakit's credit is shown by the layout now, VitaCredit")
+    notes.after.push(ws.exists(layoutPath)
+      ? `Your layout, ${layoutPath}, shows vitakit's credit now, the fox and "Built with vitakit"; your footer in ${profilePath} was that credit, so it went. For a footer of your own as well, add <VitaMarkdown :html="profile.footerHtml" /> to the layout again.`
+      : `The layouts show vitakit's credit themselves now, the fox and "Built with vitakit"; your footer in ${profilePath} was that credit, so it went. A footer of your own shows beside it.`)
+    return
+  }
+
+  const edited = setNuxtConfigOption(config, 'vitakit', 'credit', false)
+  if (edited.ok) {
+    await ws.edit(configPath, edited.value, `your footer in ${profilePath} is your own: vitakit's credit stays off beside it`)
+    notes.after.push(`The layouts show vitakit's credit beside the footer now. Yours in ${profilePath} is your own, so ${configPath} keeps the credit off (vitakit: { credit: false }); delete that line to show it.`)
+  } else {
+    ws.paste(configPath, 'vitakit: { credit: false },', `cannot be changed safely (${edited.reason}); to show only your footer, without vitakit's credit beside it, set:`)
   }
 }

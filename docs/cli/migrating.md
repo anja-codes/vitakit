@@ -87,11 +87,33 @@ the icons come with vitakit. The links in `content/profile.yml` can be
 [icons](../content/profile-and-pages.md#links), and `<VitaProfile />` shows who
 you are at the top of a page.
 
-**What `migrate` does.** Nothing: none of this changes your project by itself.
-Your `app/assets/css/main.css` and `app/layouts/default.vue` were written into
-it by the creator and are yours; vitakit treats them as a theme and a layout of
-your own, as if [ejected](./eject.md), and they win over its. `vitakit status`
-names them: `Theme  your own, in app/assets/css/main.css`.
+**What `migrate` does.** One thing, the footer: vitakit's credit is a
+component now, `<VitaCredit />`, the fox and "Built with vitakit". If the
+`footer` in `content/profile.yml` is still the credit the creator wrote, it
+goes, and the credit takes its place: in your `app/layouts/default.vue`, the
+line the creator wrote to show the footer becomes `<VitaCredit />`, and your
+`main.css` gets the credit's rules at its end. If that line is not there
+exactly — you changed it — `migrate` leaves the layout and the footer alone,
+and says what to do by hand.
+
+```
+~ content/profile.yml   vitakit's credit is shown by the layout now, VitaCredit
+  - # Inline Markdown, shown quietly at the bottom of every page.
+  - footer: Built with [vitakit](https://vitakit.anja.codes/).
+  + # Inline Markdown of your own, shown quietly at the bottom of every page,
+  + # beside vitakit's credit. For example:
+  + # footer: Last updated in December 2026.
+```
+
+A footer of your own stays, and `vitakit: { credit: false }` in
+`nuxt.config.ts` keeps the credit from showing beside it; delete that line to
+show both.
+
+Nothing else changes by itself. Your `app/assets/css/main.css` and
+`app/layouts/default.vue` were written into your project by the creator and
+are yours; vitakit treats them as a theme and a layout of your own, as if
+[ejected](./eject.md), and they win over its. `vitakit status` names them:
+`Theme  your own, in app/assets/css/main.css`.
 
 **If you want vitakit's**, one step at a time:
 
@@ -127,8 +149,7 @@ names them: `Theme  your own, in app/assets/css/main.css`.
   :::
 
   Without that line, the site uses `classic`. Both show your links as icons,
-  and vitakit's credit in the footer: delete `footer: Built with [vitakit](…)`
-  from `content/profile.yml`, which would show it a second time.
+  and vitakit's credit in the footer.
   To keep a layout of your own and show the icons in it, add `<VitaSocials />`
   where they should be.
 

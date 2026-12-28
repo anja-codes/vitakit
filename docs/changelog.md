@@ -86,15 +86,19 @@ dark header; the layouts `classic` and `centered`. A project's
 
 ### Updating from 0.5
 
-Nothing changes by itself, and `migrate` has nothing to do: an existing
-project's `main.css` and `app/layouts/default.vue` are its own theme and
-layout, as if ejected, and win over vitakit's. To use vitakit's, replace the
+`migrate` sees to the footer: if it is still the credit the creator wrote,
+it goes, and the credit with the fox takes its place, also in the layout the
+creator wrote; a footer of your own stays, and the credit is turned off
+beside it. Nothing else changes by
+itself: an existing project's `main.css` and `app/layouts/default.vue` are
+its own theme and layout, as if ejected, and win over vitakit's. To use vitakit's, replace the
 styles in `main.css` with the theme's import and move `default.vue` away;
 step by step, also for the links and the profile:
 [Updating vitakit](./cli/migrating.md#from-vitakit-05).
 
 ```bash
 pnpm add @anja.codes/vitakit@latest
+pnpm vitakit migrate           # the footer and vitakit's credit
 pnpm vitakit status            # your own theme and layout, as before
 pnpm vitakit theme             # vitakit's, once you want them
 ```
