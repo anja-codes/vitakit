@@ -75,7 +75,8 @@ notes are on [GitHub](https://github.com/anja-codes/vitakit/releases).
   `app/layouts/default.vue` are their own, as if ejected, and win over
   vitakit's. To use vitakit's theme instead, replace the styles in `main.css`
   with `@import "@anja.codes/vitakit/themes/basic.css";`; to use its layout,
-  delete `app/layouts/default.vue`.
+  move `app/layouts/default.vue` away. Step by step, also for the links and
+  the profile: [Updating vitakit](./cli/migrating.md#from-vitakit-05).
 
 ## 0.5.0 — 2026-11-15
 
