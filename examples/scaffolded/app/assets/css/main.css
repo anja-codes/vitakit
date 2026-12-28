@@ -4,7 +4,7 @@
    another theme, change the name in the line below; the themes there are:
    https://vitakit.anja.codes/website/styling#themes
    `vitakit eject theme` copies it here, to change it wholesale. */
-@import "@anja.codes/vitakit/themes/basic.css";
+@import "@anja.codes/vitakit/themes/tundra.css";
 
 /* Your changes, below the theme so that they win. A token changes everything
    that uses it; all of them are listed at
