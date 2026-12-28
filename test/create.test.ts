@@ -1,5 +1,6 @@
 /** `pnpm create @anja.codes/vitakit`: the prompts, and the project it writes. */
 import { execFileSync } from 'node:child_process'
+import { existsSync, readdirSync } from 'node:fs'
 import { cp, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import matter from 'gray-matter'
@@ -8,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { loadContent } from '../src/content'
 import { project, ROOT } from './support/project'
 import {
-  chooseDeployment, DEFAULTS, DEPLOYMENTS, deploymentHelp, deploymentInstructions, detectPackageManager, scaffold, type Answers,
+  chooseDeployment, chooseOne, DEFAULTS, DEPLOYMENTS, deploymentHelp, deploymentInstructions, detectPackageManager, LAYOUTS, scaffold, THEMES, type Answers,
 } from './support/creator'
 
 const KEYS = Object.keys(DEPLOYMENTS)
@@ -340,5 +341,56 @@ describe('deployment workflows', () => {
     it('fails rather than building at / when CI_PAGES_URL is missing', async () => {
       await expect(basePath({ CI_PAGES_URL: '', NUXT_APP_BASE_URL: '' })).rejects.toThrow()
     })
+  })
+})
+
+describe('a theme and a layout', () => {
+  const themeImport = async (root: string) => /themes\/([\w-]+)\.css/.exec(await readFile(join(root, 'app/assets/css/main.css'), 'utf8'))?.[1]
+  const layoutOption = async (root: string) => /layout: '([\w-]+)'/.exec(await readFile(join(root, 'nuxt.config.ts'), 'utf8'))?.[1]
+
+  it('are the ones the vitakit released with the creator has, the template\'s first', () => {
+    const names = (dir: string, extension: string) => readdirSync(join(ROOT, dir)).filter(file => file.endsWith(extension)).map(file => file.slice(0, -extension.length)).sort()
+    expect([...THEMES].sort()).toEqual(names('src/themes', '.css'))
+    expect([...LAYOUTS].sort()).toEqual(names('src/runtime/layouts', '.vue'))
+    expect(THEMES[0]).toBe('basic')
+    expect(LAYOUTS[0]).toBe('classic')
+  })
+
+  it('are basic and classic unless chosen, and each changes one line', async () => {
+    const plain = await created()
+    expect([await themeImport(plain), await layoutOption(plain)]).toEqual(['basic', 'classic'])
+    const tundra = await created({ theme: 'tundra' })
+    expect(await themeImport(tundra)).toBe('tundra')
+    const before = await files(plain)
+    const after = await files(tundra)
+    expect([...after.keys()].filter(name => after.get(name) !== before.get(name))).toEqual(['app/assets/css/main.css'])
+  })
+
+  it('are asked for, with the names there are, until the answer is one of them; not when given or when there is one', async () => {
+    const questions: string[] = []
+    const said: string[] = []
+    const answers = ['glacier', 'tundra']
+    const ask = async (question: string, fallback: string) => { questions.push(`${question} (${fallback})`); return answers.shift() ?? fallback }
+    expect(await chooseOne(ask, 'theme', ['basic', 'tundra'], undefined, message => said.push(message))).toBe('tundra')
+    expect(questions).toEqual(['Theme — basic, tundra: (basic)', 'Theme — basic, tundra: (basic)'])
+    expect(said).toEqual(['  There is no theme "glacier".'])
+    expect(await chooseOne(ask, 'theme', ['basic', 'tundra'], 'basic')).toBe('basic')
+    expect(await chooseOne(ask, 'layout', ['classic'], undefined)).toBe('classic')
+    expect(questions).toHaveLength(2)
+  })
+
+  it('must exist', async () => {
+    await expect(created({ theme: 'glacier' })).rejects.toThrow('There is no theme "glacier"; the themes are basic, tundra')
+    await expect(created({ layout: 'sidebar' })).rejects.toThrow('There is no layout "sidebar"; the layouts are classic')
+  })
+
+  it('are options of the creator, which refuses names it does not know before writing anything', async () => {
+    const cwd = await project()
+    creator(['site', '--theme', 'tundra', '--layout', 'classic'], { cwd })
+    expect(await themeImport(join(cwd, 'site'))).toBe('tundra')
+    expect(() => creator(['other', '--theme', 'glacier'], { cwd })).toThrow(/there is no theme "glacier"; the themes are basic, tundra/)
+    expect(() => creator(['other', '--colour', 'red'], { cwd })).toThrow(/Unknown option '--colour'\n/)
+    expect(existsSync(join(cwd, 'other'))).toBe(false)
+    expect(creator(['--help'])).toContain('--theme <name>     How the site looks: basic, tundra (default basic)')
   })
 })

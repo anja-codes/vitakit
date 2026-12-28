@@ -36,6 +36,7 @@ export interface SchemaModule {
 
 export type { Recognized } from './text'
 import type { Recognized } from './text'
+import { insertLinesAfter, insertLinesBefore } from './text'
 
 function parseModule(source: string) {
   return parse(source, { sourceType: 'module', plugins: ['typescript'] }).program
@@ -285,20 +286,9 @@ export function renamePublicationsSettings(source: string, renames: Record<strin
  * `undefined` when it is not set. Read, never edited.
  */
 export function nuxtConfigOption(source: string, key: string, option: string): Recognized<string | undefined> {
-  let body: Statement[]
-  try {
-    body = parseModule(source).body
-  } catch (error) {
-    return { ok: false, reason: `cannot be parsed: ${error instanceof Error ? error.message : String(error)}` }
-  }
-  const expression = defaultExport(body)
-  const config = expression?.type === 'CallExpression' && expression.callee.type === 'Identifier'
-    && expression.callee.name === 'defineNuxtConfig'
-    ? expression.arguments[0]
-    : expression
-  if (!config || config.type !== 'ObjectExpression') {
-    return { ok: false, reason: 'its default export is not defineNuxtConfig({ ... })' }
-  }
+  const located = nuxtConfigObject(source)
+  if (!located.ok) return located
+  const config = located.value
 
   /** The value of `name` in an object literal; `undefined` when it is certainly absent. */
   const find = (object: ObjectExpression, name: string, path: string): Recognized<Expression | undefined> => {
@@ -320,4 +310,78 @@ export function nuxtConfigOption(source: string, key: string, option: string): R
     return { ok: true, value: value.value.quasis.map(quasi => quasi.value.cooked ?? quasi.value.raw).join('') }
   }
   return { ok: false, reason: `${key}.${option} is not written as a string` }
+}
+
+/** The object literal of `export default defineNuxtConfig({ ... })`. */
+function nuxtConfigObject(source: string): Recognized<ObjectExpression> {
+  let body: Statement[]
+  try {
+    body = parseModule(source).body
+  } catch (error) {
+    return { ok: false, reason: `cannot be parsed: ${error instanceof Error ? error.message : String(error)}` }
+  }
+  const expression = defaultExport(body)
+  const config = expression?.type === 'CallExpression' && expression.callee.type === 'Identifier'
+    && expression.callee.name === 'defineNuxtConfig'
+    ? expression.arguments[0]
+    : expression
+  if (!config || config.type !== 'ObjectExpression') {
+    return { ok: false, reason: 'its default export is not defineNuxtConfig({ ... })' }
+  }
+  return { ok: true, value: config }
+}
+
+/**
+ * Set `option` of `key` in `nuxt.config.ts` to a plain string, such as
+ * `vitakit: { layout: 'classic' }`: replacing the value as written, adding the
+ * option to the object, or adding the object after `modules`. Everything
+ * else in the file stays as it is; what cannot be edited safely -- a spread,
+ * a computed value -- is not recognized.
+ */
+export function setNuxtConfigOption(source: string, key: string, option: string, value: string): Recognized<string> {
+  const located = nuxtConfigObject(source)
+  if (!located.ok) return located
+  const config = located.value
+  const firstQuote = /(['"])/.exec(source.slice(config.start!, config.end!))?.[1] ?? "'"
+  const literal = `${firstQuote}${value}${firstQuote}`
+  const unsure = (object: ObjectExpression) => object.properties.some(candidate => candidate.type === 'SpreadElement' || keyName(candidate) === undefined)
+
+  const moduleOptions = config.properties.find(candidate => keyName(candidate) === key)
+  if (!moduleOptions) {
+    if (unsure(config)) return { ok: false, reason: `${key} may be set by a spread or a computed key` }
+    if (!config.properties.length) {
+      return { ok: true, value: `${source.slice(0, config.start!)}{\n  ${key}: {\n    ${option}: ${literal},\n  },\n}${source.slice(config.end!)}` }
+    }
+    const indent = indentationAt(source, config.properties[0]!.start!)
+    const block = [`${indent}${key}: {`, `${indent}  ${option}: ${literal},`, `${indent}},`]
+    const modules = config.properties.find(candidate => keyName(candidate) === 'modules')
+    return modules
+      ? { ok: true, value: insertLinesAfter(source, modules.end!, ['', ...block]) }
+      : { ok: true, value: insertLinesBefore(source, config.properties[0]!.start!, [...block, '']) }
+  }
+  if (moduleOptions.type !== 'ObjectProperty' || unwrap(moduleOptions.value as Expression).type !== 'ObjectExpression') {
+    return { ok: false, reason: `${key} is not written as { ... }` }
+  }
+  const object = unwrap(moduleOptions.value as Expression) as ObjectExpression
+  const property = object.properties.find(candidate => keyName(candidate) === option)
+  if (property?.type === 'ObjectProperty') {
+    const current = unwrap(property.value as Expression)
+    if (current.type !== 'StringLiteral' && !(current.type === 'TemplateLiteral' && !current.expressions.length)) {
+      return { ok: false, reason: `${key}.${option} is not written as a string` }
+    }
+    const quote = source[current.start!]!
+    return { ok: true, value: `${source.slice(0, current.start!)}${quote}${value}${quote}${source.slice(current.end!)}` }
+  }
+  if (unsure(object)) return { ok: false, reason: `${key}.${option} may be set by a spread or a computed key` }
+  const inside = source.slice(object.start! + 1, object.end! - 1)
+  if (!object.properties.length) {
+    return { ok: true, value: `${source.slice(0, object.start!)}{ ${option}: ${literal} }${source.slice(object.end!)}` }
+  }
+  if (!inside.includes('\n')) {
+    // `{ katexCss: false }` on one line: the option joins it.
+    const at = object.properties[0]!.start!
+    return { ok: true, value: `${source.slice(0, at)}${option}: ${literal}, ${source.slice(at)}` }
+  }
+  const first = object.properties[0]!
+  return { ok: true, value: insertLinesBefore(source, first.start!, [`${indentationAt(source, first.start!)}${option}: ${literal},`]) }
 }

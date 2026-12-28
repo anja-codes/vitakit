@@ -24,6 +24,10 @@ notes are on [GitHub](https://github.com/anja-codes/vitakit/releases).
 - `basic`: the site's name and the menu are no longer underlined, as the
   layout always meant them to be. A theme's rules for elements (`body`, `a`)
   are now in Tailwind's base layer, so classes on an element win over them.
+- `vitakit theme` lists the themes and layouts there are, and which the site
+  uses; `vitakit theme use tundra` and `vitakit theme use --layout classic`
+  switch, showing the change first. The creator takes `--theme` and
+  `--layout`, and asks for a theme. See [theme](./cli/theme.md).
 - The `classic` layout's menu shows the current page in bold, in the header
   as it already did in the menu for small screens.
 - Every button shows the pointer cursor, such as the button that opens the

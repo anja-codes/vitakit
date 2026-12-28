@@ -44,6 +44,7 @@ const cli: DefaultTheme.SidebarItem[] = [
       { text: "status, explain, validate", link: "/cli/looking" },
       { text: "add", link: "/cli/add" },
       { text: "customize", link: "/cli/customize" },
+      { text: "theme", link: "/cli/theme" },
       { text: "pdf, check, verify", link: "/cli/building" },
       { text: "eject", link: "/cli/eject" },
       { text: "Updating vitakit", link: "/cli/migrating" },

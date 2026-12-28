@@ -125,3 +125,43 @@ export function describeLayout(layout: LayoutState): string {
   }
 }
 
+
+export interface Choice {
+  name: string
+  /** What its file says of itself: the first paragraph of its header. */
+  description: string
+}
+
+/** The first paragraph of a file's header after `"<name>":`, as one line. */
+function ownDescription(source: string, name: string): string {
+  const start = source.indexOf(`"${name}":`)
+  if (start === -1) return ''
+  const lines: string[] = []
+  for (const line of source.slice(start + name.length + 3).split('\n')) {
+    const text = line.replace(/^\s*\*\s?/, '').trim()
+    if (!text || text.startsWith('*/') || text === '/') break
+    lines.push(text.replace(/\*\/\s*$/, '').trim())
+  }
+  return lines.join(' ').trim()
+}
+
+/** The themes vitakit ships, and what each looks like. */
+export async function themeChoices(): Promise<Choice[]> {
+  const dir = resolveAsset('themes')
+  return Promise.all((await themeNames(dir)).map(async name =>
+    ({ name, description: ownDescription(await readFile(join(dir, `${name}.css`), 'utf8'), name) })))
+}
+
+/** The layouts vitakit ships, and what each is like. */
+export async function layoutChoices(): Promise<Choice[]> {
+  const dir = resolveAsset('runtime/layouts')
+  return Promise.all((await layoutNames(dir)).map(async name =>
+    ({ name, description: ownDescription(await readFile(join(dir, `${name}.vue`), 'utf8'), name) })))
+}
+
+/** `main.css` importing the packaged theme `name` where it imports `from` (a packaged theme or `./theme.css`). */
+export function importingTheme(stylesheet: string, from: string, name: string): string | undefined {
+  const imported = cssImports(stylesheet).find(({ specifier }) => specifier === from)
+  if (!imported) return undefined
+  return `${stylesheet.slice(0, imported.start)}${THEME_IMPORT_PREFIX}${name}.css${stylesheet.slice(imported.end)}`
+}

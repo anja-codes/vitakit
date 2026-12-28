@@ -4,7 +4,8 @@
  * a footer with the profile's links as icons; on small screens the menu opens
  * from the side.
  *
- * Used as the site's default layout unless the project has its own
+ * That first paragraph is what `vitakit theme` says of it. Used as the site's
+ * default layout unless the project has its own
  * `app/layouts/default.vue`; `vitakit eject layout` writes this file there.
  * Colours and widths come from the theme's tokens only, so it fits any theme.
  */

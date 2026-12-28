@@ -391,3 +391,85 @@ describe('theme and layout', () => {
     expect(result.err).toContain('cannot tell which layout the site uses: nuxt.config.ts: vitakit.layout is not written as a string')
   })
 })
+
+describe('theme', () => {
+  const THEME_IMPORT = (name: string) => `@import "@anja.codes/vitakit/themes/${name}.css";`
+
+  it('lists the themes and layouts there are, each with what it looks like, and marks the ones in use', async () => {
+    const root = await project()
+    const result = await cli(['theme'], { cwd: root })
+    expect(result.code).toBe(0)
+    expect(result.out).toMatch(/●\s+basic\s+quiet and readable, Inter in dark grey on white, with blue links\./)
+    expect(result.out).toMatch(/\n\s+tundra\s+icy blues on a dark header/)
+    expect(result.out).toMatch(/●\s+classic\s+the name and the menu in a header/)
+    const json = JSON.parse((await cli(['theme', '--json'], { cwd: root })).out)
+    expect(json.themes.map((choice: { name: string }) => choice.name)).toEqual(['basic', 'tundra'])
+    expect(json.themes.every((choice: { description: string }) => choice.description.length > 20)).toBe(true)
+    expect(json.theme).toEqual({ kind: 'packaged', name: 'basic' })
+    expect(json.layout).toEqual({ kind: 'packaged', name: 'classic', configured: true })
+  })
+
+  it('use changes the import in main.css and nothing else, and says when there is nothing to change', async () => {
+    const root = await project()
+    const before = await read(root, 'app/assets/css/main.css')
+    const result = await cli(['theme', 'use', 'tundra', '--yes'], { cwd: root })
+    expect(result.code, result.err).toBe(0)
+    expect(await read(root, 'app/assets/css/main.css')).toBe(before.replace(THEME_IMPORT('basic'), THEME_IMPORT('tundra')))
+    expect((await cli(['theme'], { cwd: root })).out).toMatch(/●\s+tundra/)
+    const again = await cli(['theme', 'use', 'tundra', '--layout', 'classic'], { cwd: root })
+    expect(again.out).toContain('The site uses the theme "tundra" already.')
+    expect(again.out).toContain('nuxt.config.ts sets the layout "classic" already.')
+    expect(again.out).toContain('Nothing to write.')
+  })
+
+  it.each([
+    [['theme', 'use', 'glacier'], 1, 'there is no theme "glacier"; the themes are "basic", "tundra"'],
+    [['theme', 'use', '--layout', 'sidebar'], 1, 'there is no layout "sidebar"; the layouts are "classic"'],
+    [['theme', 'use'], 2, 'which theme, or which layout?'],
+    [['theme', 'tundra'], 2, 'unknown action "tundra"; did you mean `theme use tundra`?'],
+    [['theme', '--layout', 'classic'], 2, '--layout goes with `use`'],
+  ])('%j exits with %i', async (args, code, message) => {
+    const result = await cli(args, { cwd: await project() })
+    expect(result.code).toBe(code)
+    expect(result.err).toContain(message)
+  })
+
+  it('use replaces an ejected theme only with --force, and keeps the copy', async () => {
+    const root = await project()
+    await cli(['eject', 'theme', '--yes'], { cwd: root })
+    const refused = await cli(['theme', 'use', 'tundra', '--yes'], { cwd: root })
+    expect(refused.code).toBe(1)
+    expect(refused.err).toContain('app/assets/css/main.css imports your own theme, app/assets/css/theme.css, from `eject theme`. --force imports vitakit\'s "tundra" instead')
+    const forced = await cli(['theme', 'use', 'tundra', '--yes', '--force'], { cwd: root })
+    expect(forced.code, forced.err).toBe(0)
+    expect(forced.out).toContain('app/assets/css/theme.css is no longer imported')
+    expect(await read(root, 'app/assets/css/main.css')).toContain(THEME_IMPORT('tundra'))
+    expect(existsSync(join(root, 'app/assets/css/theme.css'))).toBe(true)
+  })
+
+  it('use leaves a stylesheet of the project\'s own alone, and says how', async () => {
+    const root = await project({ 'app/assets/css/main.css': '@import "tailwindcss";\n\n.vita-entry {\n  @apply py-2;\n}\n' })
+    const result = await cli(['theme', 'use', 'tundra', '--yes', '--force'], { cwd: root })
+    expect(result.code).toBe(1)
+    expect(result.err).toContain(`To use "tundra", replace them with ${THEME_IMPORT('tundra')} after @import "tailwindcss";`)
+  })
+
+  it('use --layout sets vitakit.layout where nuxt.config.ts has none, and says when a layout of the project\'s own wins', async () => {
+    const root = await project({
+      'nuxt.config.ts': source => source.replace(/\n {2}vitakit: \{[\s\S]*?\n {2}\},\n/, '\n'),
+      'app/layouts/default.vue': '<template>\n  <slot />\n</template>\n',
+    })
+    const result = await cli(['theme', 'use', '--layout', 'classic', '--yes'], { cwd: root })
+    expect(result.code, result.err).toBe(0)
+    expect(await read(root, 'nuxt.config.ts')).toContain("  modules: ['@nuxt/fonts', '@anja.codes/vitakit/nuxt'],\n\n  vitakit: {\n    layout: 'classic',\n  },\n")
+    expect(result.out).toContain('app/layouts/default.vue is your own layout, and wins over vitakit\'s: move it away to see "classic".')
+  })
+
+  it('use --layout prints what to set where nuxt.config.ts cannot be changed safely', async () => {
+    const root = await project({ 'nuxt.config.ts': source => source.replace("layout: 'classic'", 'layout: process.env.LAYOUT') })
+    const before = await read(root, 'nuxt.config.ts')
+    const result = await cli(['theme', 'use', '--layout', 'classic', '--yes'], { cwd: root })
+    expect(result.out).toContain("? nuxt.config.ts   cannot be changed safely (vitakit.layout is not written as a string); in defineNuxtConfig({ ... }), set:\n    vitakit: { layout: 'classic' },")
+    expect(await read(root, 'nuxt.config.ts')).toBe(before)
+  })
+})

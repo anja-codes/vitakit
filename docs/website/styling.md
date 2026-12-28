@@ -25,10 +25,11 @@ theme, an update brings that to your site, along with what you changed.
 | `basic` | quiet and readable: Inter, dark grey on white, blue links |
 | `tundra` | icy blues: a dark header, the profile on a band of ice, the name and headings in Fjord One, text in Source Sans 3, mulberry links, a steel bar under headings |
 
-To use another theme, change its name in the import. Every theme defines the
-same [tokens](#tokens) and styles the same [classes](#classes), so your changes
-below the import keep working with any of them. `vitakit validate` names the
-themes your installed vitakit has.
+To use another theme, change its name in the import, or let
+[`vitakit theme use <name>`](../cli/theme.md) do it; `vitakit theme` lists the
+themes your installed vitakit has. Every theme defines the same
+[tokens](#tokens) and styles the same [classes](#classes), so your changes
+below the import keep working with any of them.
 
 ## Tokens
 
@@ -118,7 +119,8 @@ instead, replace those styles with the import above.
 ## Layouts
 
 The header, the menu and the footer of every page are a **layout**, chosen in
-`nuxt.config.ts`:
+`nuxt.config.ts`, by hand or with
+[`vitakit theme use --layout <name>`](../cli/theme.md):
 
 ```ts
 export default defineNuxtConfig({

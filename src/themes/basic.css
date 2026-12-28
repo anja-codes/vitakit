@@ -1,7 +1,9 @@
 /*
- * vitakit's theme "basic": design tokens, and the styles of the classes
- * vitakit's components and layouts write.
+ * vitakit's theme "basic": quiet and readable, Inter in dark grey on white,
+ * with blue links.
  *
+ * Design tokens, and the styles of the classes vitakit's components and
+ * layouts write. The first paragraph above is what `vitakit theme` says of it.
  * A project imports it after Tailwind, in app/assets/css/main.css:
  *
  *   @import "tailwindcss";
