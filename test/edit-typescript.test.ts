@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addSchemaField, ensurePackageImports, propertyKey, recognizeSchema } from '../src/edit/typescript'
+import { addSchemaField, ensurePackageImports, nuxtConfigOption, propertyKey, recognizeSchema, setNuxtConfigOption } from '../src/edit/typescript'
 
 const value = <T>(result: { ok: true, value: T } | { ok: false, reason: string }): T => {
   if (!result.ok) throw new Error(result.reason)
@@ -94,5 +94,48 @@ describe('imports', () => {
   it('adds an import line after the last import when there is none from the package', () => {
     const source = `import { foo } from './foo'\n\nexport default foo\n`
     expect(value(ensurePackageImports(source, ['z']))).toBe(`import { foo } from './foo'\nimport { z } from '@anja.codes/vitakit'\n\nexport default foo\n`)
+  })
+})
+
+describe('setting an option in nuxt.config.ts', () => {
+  const set = (source: string) => setNuxtConfigOption(source, 'vitakit', 'layout', 'other')
+  const value = (source: string) => {
+    const result = set(source)
+    if (!result.ok) throw new Error(result.reason)
+    expect(nuxtConfigOption(result.value, 'vitakit', 'layout')).toEqual({ ok: true, value: 'other' })
+    return result.value
+  }
+
+  it('replaces the value as written, keeping its quotes and everything around it', () => {
+    const source = "export default defineNuxtConfig({\n  vitakit: {\n    // Header, menu and footer.\n    layout: 'classic', // the default\n  },\n})\n"
+    expect(value(source)).toBe(source.replace("'classic'", "'other'"))
+    expect(value(source.replace("'classic'", '"classic"'))).toContain('layout: "other", // the default')
+  })
+
+  it('adds the option to the object, on its own line or on the object\'s one line', () => {
+    expect(value("export default defineNuxtConfig({\n  vitakit: {\n    katexCss: false,\n  },\n})\n"))
+      .toBe("export default defineNuxtConfig({\n  vitakit: {\n    layout: 'other',\n    katexCss: false,\n  },\n})\n")
+    expect(value("export default defineNuxtConfig({\n  vitakit: { katexCss: false },\n})\n"))
+      .toBe("export default defineNuxtConfig({\n  vitakit: { layout: 'other', katexCss: false },\n})\n")
+    expect(value("export default defineNuxtConfig({\n  vitakit: {},\n})\n"))
+      .toBe("export default defineNuxtConfig({\n  vitakit: { layout: 'other' },\n})\n")
+  })
+
+  it('adds the object after modules, in the file\'s quotes, or first without them', () => {
+    expect(value('export default defineNuxtConfig({\n  ssr: true,\n  modules: ["@anja.codes/vitakit/nuxt"],\n\n  css: [],\n})\n'))
+      .toBe('export default defineNuxtConfig({\n  ssr: true,\n  modules: ["@anja.codes/vitakit/nuxt"],\n\n  vitakit: {\n    layout: "other",\n  },\n\n  css: [],\n})\n')
+    expect(value("export default defineNuxtConfig({\n  ssr: true,\n})\n"))
+      .toBe("export default defineNuxtConfig({\n  vitakit: {\n    layout: 'other',\n  },\n\n  ssr: true,\n})\n")
+    expect(value('export default defineNuxtConfig({})\n')).toBe("export default defineNuxtConfig({\n  vitakit: {\n    layout: 'other',\n  },\n})\n")
+  })
+
+  it.each([
+    ['a spread that may set it', "const base = {}\nexport default defineNuxtConfig({\n  ...base,\n})\n", 'vitakit may be set by a spread or a computed key'],
+    ['a spread in the options', "export default defineNuxtConfig({\n  vitakit: { ...options },\n})\n", 'vitakit.layout may be set by a spread or a computed key'],
+    ['a value that is not a string', "export default defineNuxtConfig({\n  vitakit: { layout: process.env.LAYOUT },\n})\n", 'vitakit.layout is not written as a string'],
+    ['options that are not an object', "export default defineNuxtConfig({\n  vitakit: options,\n})\n", 'vitakit is not written as { ... }'],
+    ['a config that is not defineNuxtConfig({ ... })', 'export default config\n', 'its default export is not defineNuxtConfig({ ... })'],
+  ])('does not guess with %s', (_case, source, reason) => {
+    expect(set(source)).toEqual({ ok: false, reason })
   })
 })

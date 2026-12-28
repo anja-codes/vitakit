@@ -142,9 +142,10 @@ VitaKit requests a normal Nuxt soft restart so existing imports use the new
 component. Editing an existing override still uses HMR; content and schema
 changes still reload in place.
 
-**The dev server shows a red banner** — content problems. The site keeps working
-around them; fix the file and it recovers without a restart. The same problems fail a
-build.
+**The dev server shows a red banner** — problems in content, or in vitakit's
+settings in `nuxt.config.ts` such as a layout that does not exist. The site keeps
+working around them; fix the file and it recovers without a restart. The same
+problems fail a build.
 
 **A change to `content/` does nothing** — the watcher covers `content/` and
 `schemas/`. Changes elsewhere (for example `nuxt.config.ts`) restart Nuxt instead.

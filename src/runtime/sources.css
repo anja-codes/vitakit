@@ -1,0 +1,6 @@
+/*
+ * Where Tailwind finds the classes in vitakit's own markup. Imported by every
+ * theme, and by a project's copy of one: Tailwind does not scan node_modules,
+ * and `@source` paths are relative to the file that names them.
+ */
+@source "./layouts";

@@ -1,6 +1,7 @@
 /**
  * Locating the files vitakit ships alongside its code: the CSL style, the TeX
- * templates, the document class, and the runtime components that `eject` copies.
+ * templates, the document class, and the runtime components, layouts and
+ * themes that `eject` copies.
  *
  * These are read at build time, from whichever chunk happens to import them,
  * and a chunk's depth inside `dist/` is not part of any contract. Rather than
@@ -23,6 +24,8 @@ export type AssetPath
     | 'tex/vitakit-cv.cls'
     | 'runtime'
     | 'runtime/components'
+    | 'runtime/layouts'
+    | 'themes'
     | 'schemas'
 
 /**

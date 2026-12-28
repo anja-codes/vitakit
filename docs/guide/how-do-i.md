@@ -65,9 +65,18 @@ Move the lines in `app/pages/cv.vue`.
 The scaffold's home page does: `<VitaSection :entries="talks" :limit="3" />`.
 [Placing sections](../website/sections.md#a-section-in-code)
 
+**… use another theme or layout?**
+`vitakit theme` lists them; `vitakit theme use tundra` changes how the site
+looks, `vitakit theme use --layout centered` where things are.
+[theme](../cli/theme.md), [styling](../website/styling.md#themes)
+
 **… change colours and fonts?**
-The `@theme` block at the top of `app/assets/css/main.css`.
-[Styling](../website/styling.md)
+An `@theme` block below the theme's import in `app/assets/css/main.css`.
+[Styling](../website/styling.md#tokens)
+
+**… change the header, the menu or the footer?**
+`vitakit eject layout` copies the layout to `app/layouts/default.vue`, yours to edit.
+[Styling](../website/styling.md#layouts)
 
 **… link slides or a PDF from an entry?**
 Put the file in `public/`, e.g. `public/slides/talk.pdf`, and write

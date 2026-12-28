@@ -12,10 +12,16 @@ email: "you@example.org"
 # Portrait, from public/. Delete the line if you would rather not have one.
 avatar: /img/portrait.svg
 
+# Your links, shown as icons in the footer and as text in the PDF. vitakit
+# recognizes ORCID, Google Scholar, arXiv, GitHub, LinkedIn and more by their
+# address; for anything else, give a label. All of them, and how to add your
+# own icon: https://vitakit.anja.codes/content/profile-and-pages#links
 links:
-  - { label: ORCID, url: https://orcid.org/0000-0002-1825-0097 }
-  # - { label: GitHub, url: https://github.com/yourname }
-  # - { label: arXiv, url: https://arxiv.org/a/yourname }
+  - https://orcid.org/0000-0002-1825-0097
+  # - https://github.com/yourname
+  # - { url: https://arxiv.org/a/yourname, visibility: cv }      # only in the PDF
+  # - { url: https://mathstodon.xyz/@yourname, icon: mastodon }  # Mastodon, on any server
+  # - { label: Blog, url: https://yourname.example.org/ }
 
 # One or two sentences for search engines and link previews. What visitors
 # read is content/pages/index.md, not this.

@@ -1,0 +1,303 @@
+/*
+ * vitakit's theme "tundra": icy blues on a dark header, the profile on a band
+ * of ice, the name and headings in Fjord One, text in Source Sans 3.
+ *
+ * Design tokens, and the styles of the classes vitakit's components and
+ * layouts write. The first paragraph above is what `vitakit theme` says of it.
+ * A project imports it after Tailwind, in app/assets/css/main.css:
+ *
+ *   @import "tailwindcss";
+ *   @import "@anja.codes/vitakit/themes/tundra.css";
+ *
+ * and overrides tokens and rules below that import. `vitakit eject theme`
+ * copies this file into the project, to change it wholesale.
+ */
+
+/* Lets Tailwind see the classes in vitakit's layouts, which live in
+   node_modules where it does not look by itself. Keep this line in a copy. */
+@import "@anja.codes/vitakit/runtime/sources.css";
+
+/* The fonts, bundled with vitakit: neither the site nor its build fetches a
+   font from anywhere. A family of your own (`--font-sans` below the theme's
+   import) is fetched by @nuxt/fonts when the site is built. */
+@import "@anja.codes/vitakit/themes/fonts/source-sans-3.css";
+@import "@anja.codes/vitakit/themes/fonts/fjord-one.css";
+
+/* The palette; the tokens below are made of it, mixed in OKLab where a shade
+   lies between two swatches. */
+:root {
+  --tundra-aubergine: #1d1128;
+  --tundra-near-black: #182125;
+  --tundra-slate: #28373e;
+  --tundra-steel: #4f6d7a;
+  --tundra-ice: #c0d6df;
+  --tundra-frost: #dbe9ee;
+  --tundra-mulberry: #763671;    /* aubergine, lighter and redder than a visited link: oklch(44% 0.12 330) */
+}
+
+/* Design tokens: the first stop for restyling. Tailwind v4 reads these, so
+   `text-primary`, `bg-paper`, `border-pale`, `max-w-content` and
+   `font-display` follow from here. The layout, the pages and the rules below
+   use only these for colour and width, so changing a token changes it
+   everywhere. Every theme defines all of them. Contrast with the page, by
+   WCAG: ink 14.5, muted 6.7, subtle 5.0, links 6.7 (5.5 on the profile's band). */
+@theme {
+  --font-sans: "Source Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fjord One", ui-serif, Georgia, serif;
+
+  /* Source Sans 3 has small letters: every text size is a step larger than
+     Tailwind's, so that it reads like other sans at the same size. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+
+  /* Links and highlights. */
+  --color-primary: var(--tundra-mulberry);
+
+  /* Text, from strongest to weakest. */
+  --color-ink: var(--tundra-aubergine);                                         /* body text */
+  --color-muted: color-mix(in oklab, var(--tundra-slate) 50%, var(--tundra-steel));   /* secondary text: meta, notes, footer */
+  --color-subtle: color-mix(in oklab, var(--tundra-steel) 85%, var(--tundra-slate));  /* dates, captions */
+  --color-faint: color-mix(in oklab, var(--tundra-steel) 70%, var(--tundra-ice));     /* the least important text */
+
+  /* Backgrounds. */
+  --color-paper: var(--tundra-frost);                                           /* the page, the menu */
+  --color-paper-muted: var(--tundra-ice);                                       /* code, badges, hovered items; the profile's band */
+  --color-paper-hover: color-mix(in oklab, var(--tundra-ice) 75%, var(--tundra-steel));  /* hovered badges */
+  --color-overlay: color-mix(in oklab, var(--tundra-near-black) 50%, transparent);  /* behind the open menu */
+
+  /* Borders and dividers. */
+  --color-pale: color-mix(in oklab, var(--tundra-ice) 85%, var(--tundra-steel));       /* borders: header, footer, tables, quotes */
+  --color-pale-subtle: color-mix(in oklab, var(--tundra-frost) 50%, var(--tundra-ice)); /* dividers between entries */
+
+  /* The bar at the top of every page: the site's name and the menu. */
+  --color-header: var(--tundra-near-black);  /* its background */
+  --color-header-ink: var(--tundra-ice);     /* the name, the menu, its icons */
+
+  /* The name and every heading. */
+  --font-display: "Fjord One", ui-serif, Georgia, serif;
+
+  /* The width of the page, and of a header or footer as wide as it; and of
+     a header that spreads out further, such as centered's. */
+  --container-content: 48rem;
+  --container-wide: 80rem;
+}
+
+/* Elements, in Tailwind's base layer: a utility on an element, such as
+   `no-underline` on a link in the layout, wins over them. */
+@layer base {
+  body {
+    @apply bg-paper font-sans text-base text-ink antialiased;
+  }
+
+  a {
+    @apply text-primary underline underline-offset-2 hover:no-underline;
+  }
+
+  /* Every heading in the display font, Fjord One. It has one weight, so a
+     heading asking for a bolder one gets that weight rather than a bold the
+     browser would make up. */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-synthesis: none;
+  }
+
+  /* Buttons show they can be clicked: Tailwind's own base styles leave the
+     arrow cursor on them, as browsers do. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* --- vitakit components ------------------------------------------------ */
+
+.vita-entry {
+  @apply grid gap-1 py-2 sm:grid-cols-[8rem_1fr] sm:gap-4;
+}
+.vita-entry__date {
+  @apply text-sm text-subtle tabular-nums;
+}
+.vita-entry__title {
+  @apply font-medium;
+}
+.vita-entry__meta,
+.vita-entry__note {
+  @apply text-sm text-muted;
+}
+.vita-section {
+  @apply divide-y divide-pale-subtle;
+}
+.vita-section-group {
+  @apply mt-10;
+}
+.vita-section-group__title {
+  @apply text-xl font-semibold;
+}
+.vita-section-group > .vita-section {
+  @apply mt-3;
+}
+.vita-section-group__subtitle {
+  @apply mt-6 text-sm font-semibold text-muted;
+}
+.vita-links {
+  @apply flex flex-wrap gap-x-4 gap-y-1;
+}
+
+/* Icons take the colour of their text, at its size; an SVG of the project's
+   is drawn as a mask, so it is coloured the same way. */
+.vita-icon {
+  @apply inline-block size-[1em] shrink-0;
+}
+.vita-icon--file {
+  background-color: currentColor;
+  mask: var(--vita-icon) center / contain no-repeat;
+}
+
+/* The profile's links as icons; the names are there for screen readers. */
+.vita-socials {
+  @apply flex flex-wrap items-center gap-3;
+}
+/* A block, not inline: no line box around the icon, so it is centred with
+   the text beside it rather than sitting on a baseline. */
+.vita-socials__link {
+  @apply flex text-muted no-underline hover:text-primary;
+}
+.vita-socials .vita-icon {
+  @apply size-5;
+}
+.vita-socials__name {
+  @apply sr-only;
+}
+/* In a layout's header, in the header's colours: on its own background, the
+   page's would not show. */
+.vita-header .vita-socials__link {
+  @apply text-header-ink hover:opacity-70;
+}
+
+/* The site's name, in the layout: Fjord One has one weight, so it is set in
+   that one rather than a bold the browser would have to fake. */
+.vita-site-name {
+  @apply font-display text-xl;
+}
+
+/* Who you are, at the top of the home page, on a band of ice across the whole
+   window; arranged as in every theme, the name in Fjord One. */
+.vita-profile {
+  @apply flex flex-wrap items-start gap-6 bg-paper-muted py-10 sm:flex-nowrap;
+  box-shadow: 0 0 0 100vmax var(--color-paper-muted);
+  clip-path: inset(0 -100vmax);
+}
+/* At the top of a page, the band meets the header: the layout leaves 2.5rem. */
+.vita-profile:first-child {
+  @apply -mt-10;
+}
+.vita-profile__avatar {
+  @apply size-32 shrink-0 rounded-full object-cover;
+}
+.vita-profile__name {
+  @apply font-display text-4xl;
+}
+.vita-profile__role {
+  @apply text-ink;
+}
+.vita-profile__email {
+  @apply mt-1 text-sm;
+}
+/* The links, when a page shows them here too: <VitaProfile><VitaSocials /></VitaProfile>. */
+.vita-profile__text > .vita-socials {
+  @apply mt-3;
+}
+.vita-publications__group + .vita-publications__group {
+  @apply mt-8;
+}
+.vita-publications__title {
+  @apply text-xl font-semibold;
+}
+.vita-publications__heading {
+  @apply text-xl font-semibold;
+}
+.vita-publications__title ~ .vita-publications__group .vita-publications__heading {
+  @apply mt-4 text-base;
+}
+.vita-bib {
+  @apply mt-3 list-decimal space-y-3 pl-6;
+}
+.vita-badge {
+  @apply ml-1 rounded bg-paper-muted px-1.5 py-0.5 text-xs no-underline hover:bg-paper-hover;
+}
+.vita-issues {
+  @apply border-b border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900;
+}
+.vita-issues__title {
+  @apply font-semibold;
+}
+.vita-issues pre {
+  @apply whitespace-pre-wrap font-sans;
+}
+
+/* --- Markdown output --------------------------------------------------- */
+
+.vita-prose {
+  @apply leading-relaxed;
+}
+.vita-prose :where(p, ul, ol, blockquote, pre, table) {
+  @apply my-4;
+}
+.vita-prose :where(h2) {
+  @apply mt-8 mb-2 text-xl font-semibold;
+}
+.vita-prose :where(h3) {
+  @apply mt-6 mb-2 text-lg font-semibold;
+}
+.vita-prose :where(ul) {
+  @apply list-disc pl-6;
+}
+.vita-prose :where(ol) {
+  @apply list-decimal pl-6;
+}
+.vita-prose :where(code) {
+  @apply rounded bg-paper-muted px-1 py-0.5 text-sm;
+}
+.vita-prose :where(pre) {
+  @apply overflow-x-auto rounded bg-paper-muted p-4 text-sm;
+}
+.vita-prose :where(blockquote) {
+  @apply border-l-4 border-pale pl-4 text-muted;
+}
+.vita-prose :where(figure) {
+  @apply my-4;
+}
+.vita-prose :where(figcaption) {
+  @apply mt-1 text-xs text-subtle;
+}
+/* A figure beside the text on wide screens, above it on narrow ones. */
+.vita-prose :where(figure.figure-right) {
+  @apply sm:float-right sm:ml-6 sm:mt-0 sm:w-56;
+}
+.vita-prose :where(figure.figure-right) img {
+  @apply w-full rounded border border-pale bg-paper p-2;
+}
+.vita-prose :where(table) {
+  @apply w-full border-collapse text-left text-sm;
+}
+.vita-prose :where(th, td) {
+  @apply border-b border-pale py-2 pr-4 align-top;
+}
+.vita-prose :where(th) {
+  @apply font-semibold;
+}
+
+/* Wide display formulas must not blow up the layout on narrow screens. */
+.katex-display {
+  @apply overflow-x-auto overflow-y-hidden py-1;
+}
+
+/* --- tundra's accents ---------------------------------------------------- */
+
+/* A short steel bar under every heading of a page's sections. */
+main h2::after {
+  @apply mt-1.5 block h-[3px] w-10 content-[''];
+  background-color: var(--tundra-steel);
+}

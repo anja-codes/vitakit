@@ -28,10 +28,28 @@ Fields of formatted text arrive as `{ text, html }`: `text` is the source,
 | `VitaSection` | a section as a list of entries; see [placing sections](./sections.md) and [slots](./entries.md#slots) |
 | `VitaEntry` | one row: a date column and its content; `date` prop, `date` slot, default slot |
 | `VitaDate` | a date or range, formatted as in the PDF; `value`, optional `locale` and `presentLabel` |
-| `VitaLinks` | a row of links, such as `profile.links` |
+| `VitaProfile` | who you are: portrait, name, title and affiliation, email; the default slot goes below them |
+| `VitaSocials` | the profile's [links](../content/profile-and-pages.md#links) as icons, named for screen readers; optional `links` |
+| `VitaIcon` | one icon, as `icon`: `{ name: 'github' }` of vitakit's, or `{ src: '/icons/x.svg' }` of your own |
+| `VitaLinks` | a row of links as text, such as `profile.links` |
 | `VitaMarkdown` | trusted, compiled HTML of a page, as `html` |
 | `VitaPublications`, `VitaPublication` | a publication list (`list`, optional `title`) and one reference; see [publications](./publications.md) |
-| `VitaIssues` | the development banner listing content problems |
+| `VitaIssues` | the development banner listing problems |
+
+## Icons
+
+vitakit's icons come with `@nuxt/icon`, which vitakit installs and configures:
+its own collection is bundled into the site, and no icon is fetched from the
+Iconify API or anywhere else. They are yours to use in your own pages, too:
+
+```vue
+<VitaIcon :icon="{ name: 'github' }" />
+<Icon name="vitakit:github" />
+```
+
+Settings of your own under `icon` in `nuxt.config.ts` are kept, and vitakit's
+collection is added to them. If you add `@nuxt/icon` to `modules` yourself, list
+it after `@anja.codes/vitakit/nuxt`, so that vitakit's icons are part of it.
 
 ## Ejecting a component
 
@@ -64,9 +82,14 @@ export default defineNuxtConfig({
   vitakit: {
     rootDir: '.',      // where content/ and schemas/ are; the Nuxt root by default
     katexCss: true,    // load the stylesheet for mathematics; on by default
+    layout: 'classic', // header, menu and footer; see Styling
   },
 })
 ```
+
+`layout` names one of vitakit's layouts, `classic` unless set; an
+`app/layouts/default.vue` of your own wins over it (see
+[styling](./styling.md#layouts)).
 
 Turn `katexCss` off only to load KaTeX's stylesheet yourself, and then from the
 same KaTeX version vitakit uses.

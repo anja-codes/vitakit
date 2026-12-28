@@ -6,6 +6,8 @@ export interface Answers {
   email: string
   slug: string
   deployment: string
+  theme?: string
+  layout?: string
   packageManager?: string
 }
 
@@ -20,10 +22,13 @@ export interface Deployment {
 
 type Ask = (question: string, fallback: string) => Promise<string>
 
-export const { scaffold, detectPackageManager, DEPLOYMENTS } = await import(new URL('../../create/scaffold.mjs', import.meta.url).href) as {
+export const { scaffold, detectPackageManager, DEPLOYMENTS, THEMES, LAYOUTS, chooseOne } = await import(new URL('../../create/scaffold.mjs', import.meta.url).href) as {
+  chooseOne: (ask: (question: string, fallback: string) => Promise<string>, option: string, names: string[], given?: string, log?: (message: string) => void) => Promise<string>
   scaffold: (target: string, answers: Answers) => Promise<void>
   detectPackageManager: (userAgent?: string) => 'pnpm' | 'npm'
   DEPLOYMENTS: Record<string, Deployment>
+  THEMES: string[]
+  LAYOUTS: string[]
 }
 
 export const { chooseDeployment, deploymentHelp, deploymentInstructions } = await import(new URL('../../create/deployments.mjs', import.meta.url).href) as {

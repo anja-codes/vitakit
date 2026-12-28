@@ -19,33 +19,9 @@ useHead({
 
 <template>
   <div>
-    <header class="flex flex-wrap items-start gap-6 sm:flex-nowrap">
-      <img
-        v-if="profile.avatar"
-        :src="profile.avatar"
-        alt=""
-        width="128"
-        height="128"
-        class="size-32 shrink-0 rounded-full object-cover ring-1 ring-neutral-200"
-      >
-      <div>
-        <h1 class="text-3xl font-semibold">
-          {{ profile.name }}
-        </h1>
-        <p v-if="profile.title || profile.affiliation" class="text-neutral-600">
-          {{ profile.title }}
-          <template v-if="profile.title && profile.affiliation"> · </template>
-          <template v-if="profile.affiliation">
-            <a v-if="profile.affiliation.url" :href="profile.affiliation.url">{{ profile.affiliation.label }}</a>
-            <template v-else>{{ profile.affiliation.label }}</template>
-          </template>
-        </p>
-        <p v-if="profile.email" class="mt-1 text-sm">
-          <a :href="`mailto:${profile.email}`">{{ profile.email }}</a>
-        </p>
-        <VitaLinks :links="profile.links" class="mt-2 text-sm" />
-      </div>
-    </header>
+    <!-- Portrait, name, title and email from content/profile.yml. Your links
+         are in the footer; to show them here too: <VitaProfile><VitaSocials /></VitaProfile> -->
+    <VitaProfile />
 
     <VitaMarkdown v-if="page" class="mt-8" :html="page.bodyHtml" />
 

@@ -19,6 +19,7 @@ import { schemas as builtinSchemas } from './schemas'
 import { documentSectionProblems, findDocuments, type DocumentOptions } from './tex/documents'
 import { documentDirective, findWebPlacements, pageRoute, publicationPlacementProblems, type PdfPlacement, type PdfPublicationPlacement, type WebPlacements } from './placements'
 import { messageOf, whereOf } from './issues'
+import { layoutOf, STYLESHEET, themeOf, type LayoutState, type ThemeState } from './design'
 import type { ContentIssue, VitakitContent, Visibility } from './shared/types'
 
 export type Problem = ContentIssue
@@ -84,6 +85,8 @@ export interface Inventory {
   }
   documents: DocumentInventory[]
   web: WebPlacements
+  /** The website's theme and layout. */
+  design: { theme: ThemeState, layout: LayoutState }
   /** Newest modification time of the sources a PDF is built from. */
   sourcesMtimeMs: number
   /** Every problem, including the ones listed per section and document. */
@@ -283,6 +286,13 @@ export async function inventory(rootDir: string, options: InventoryOptions = {})
       })
   problems.push(...publicationPlacementProblems(web.publications, [], lists))
 
+  // Theme and layout: a name that does not exist fails the build.
+  const design = options.web === false
+    ? { theme: { kind: 'missing' } as ThemeState, layout: { kind: 'unknown', reason: 'not read' } as LayoutState }
+    : { theme: await themeOf(rootDir), layout: await layoutOf(rootDir) }
+  if (design.theme.kind === 'packaged' && design.theme.problem) problems.push({ where: STYLESHEET, message: design.theme.problem })
+  if (design.layout.kind === 'packaged' && design.layout.problem) problems.push({ where: 'nuxt.config.ts', message: design.layout.problem })
+
   return {
     root: rootDir,
     sections,
@@ -291,6 +301,7 @@ export async function inventory(rootDir: string, options: InventoryOptions = {})
     ...(publications ? { publications } : {}),
     documents,
     web,
+    design,
     sourcesMtimeMs,
     problems,
     content,

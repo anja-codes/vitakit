@@ -11,6 +11,27 @@ const TEMPLATE = fileURLToPath(new URL('template', import.meta.url))
 export const PACKAGE_MANAGERS = ['pnpm', 'npm']
 
 /**
+ * The themes and layouts of the vitakit released with this creator; the first
+ * of each is what the template uses. A test keeps them in step with the
+ * package, which is not installed yet when a project is created.
+ */
+export const THEMES = ['basic', 'tundra']
+export const LAYOUTS = ['classic', 'centered']
+
+/**
+ * Ask for one of `names` until the answer is one of them; the first is the
+ * default. Not asked when there is nothing to choose, or when `given`.
+ */
+export async function chooseOne(ask, option, names, given, log = console.log) {
+  if (given !== undefined || names.length < 2) return given ?? names[0]
+  for (;;) {
+    const answer = await ask(`${option[0].toUpperCase()}${option.slice(1)} — ${names.join(', ')}:`, names[0])
+    if (names.includes(answer)) return answer
+    log(`  There is no ${option} "${answer}".`)
+  }
+}
+
+/**
  * The package manager that started `create`, from the user agent every package
  * manager sets for the processes it runs (`npm/11.6.0 node/v22.18.0 …`).
  * Anything but npm (pnpm, another one, or running this file directly) gets
@@ -64,6 +85,10 @@ export async function scaffold(target, answers) {
   if (!deployment || !Object.hasOwn(DEPLOYMENTS, answers.deployment)) {
     throw new Error(`Unknown deployment target: ${answers.deployment}`)
   }
+  const theme = answers.theme ?? THEMES[0]
+  const layout = answers.layout ?? LAYOUTS[0]
+  if (!THEMES.includes(theme)) throw new Error(`There is no theme "${theme}"; the themes are ${THEMES.join(', ')}`)
+  if (!LAYOUTS.includes(layout)) throw new Error(`There is no layout "${layout}"; the layouts are ${LAYOUTS.join(', ')}`)
 
   await mkdir(target, { recursive: true })
   await cp(TEMPLATE, target, {
@@ -114,6 +139,17 @@ export async function scaffold(target, answers) {
     }
   }
   await walk(target)
+
+  // The theme and the layout: one line each, as `vitakit theme use` writes them.
+  for (const [file, from, to] of [
+    ['app/assets/css/main.css', `themes/${THEMES[0]}.css`, `themes/${theme}.css`],
+    ['nuxt.config.ts', `layout: '${LAYOUTS[0]}'`, `layout: '${layout}'`],
+  ]) {
+    const path = join(target, file)
+    const text = await readFile(path, 'utf8')
+    if (!text.includes(from)) throw new Error(`The template's ${file} has no ${from}`)
+    await writeFile(path, text.replace(from, to))
+  }
 
   // `packageManager` pins pnpm for Corepack and for pnpm/action-setup.
   if (npm) {

@@ -113,17 +113,23 @@ come back to that in [chapter 5](./own-section.md#a-page-for-it).
 
 ## The design
 
-Colours and fonts are set at the top of `app/assets/css/main.css`:
+The design is vitakit's theme, which `app/assets/css/main.css` imports. Your
+changes go below that import, and win over the theme:
 
 ```css
+@import "tailwindcss";
+@import "@anja.codes/vitakit/themes/basic.css";
+
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --color-primary: oklch(48% 0.13 250);
+  --color-primary: oklch(50% 0.15 30);
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
 }
 ```
 
-Change `--color-primary` for the colour of links, `--font-sans` for the text.
-The rest of the file styles vitakit's elements, and is yours to change: see
-[styling](../../website/styling.md).
+`--color-primary` is the colour of links, `--font-sans` the font of the text;
+`--color-ink` and `--color-muted` are the text colours. The layout, the pages
+and the theme use these tokens, so one change reaches every place. See
+[styling](../../website/styling.md) for all of them, for restyling vitakit's
+elements, and for the header, menu and footer.
 
 **Next:** [your CV entries](./entries.md).

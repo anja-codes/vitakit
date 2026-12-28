@@ -37,6 +37,11 @@ A document's `visibility:` sets the highest level *it* may include, so an applic
 dossier with a cover letter would use `private`, while a CV you hand out uses the
 default `cv`.
 
+The [links](../content/profile-and-pages.md#links) in `content/profile.yml` take
+`visibility` too, with the same meaning: a link marked `cv` is in your PDFs, never
+on the website. Their icons are bundled with the site, so a visitor's browser
+fetches nothing from an icon service.
+
 ## Three independent guarantees
 
 1. **The website loader is hard-wired to `public`.** It is not an option in

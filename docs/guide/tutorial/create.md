@@ -14,15 +14,21 @@ npm create @anja.codes/vitakit lena-berger
 
 :::
 
-The creator asks a few questions — your name, position, affiliation, email —
-and where the site will be published. Lena answers:
+The creator asks a few questions — your name, position, affiliation, email, a
+theme — and where the site will be published. Lena answers:
 
 ```
 Your name: (Your Name) Lena Berger
 Your position: (Postdoctoral Researcher)
 Affiliation: (Department of Mathematics, University of Graz)
 Email: (you@example.org) lena.berger@uni-graz.at
+Theme — basic, tundra: (basic)
+Layout — classic, centered: (classic)
 ```
+
+The theme is how the site looks, the layout where things are; she keeps the
+first of each for now. `vitakit theme use` switches either at any time, and
+[styling](../../website/styling.md#themes) shows each one.
 
 For the deployment target, choose **decide later** if you are not sure: you can
 add a workflow at any time, and [chapter 8](./publish.md) helps you choose.
