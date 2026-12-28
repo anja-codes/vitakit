@@ -84,10 +84,21 @@ describe('loading content', () => {
     await expect(setup({ rootDir: root, dev: false })).rejects.toThrow(/app\/pages\/index\.vue:2: no publication list "recnet"; the lists are recent/)
   })
 
+  it('revalidates custom icons as SVG files appear and disappear, without restarting', async () => {
+    const app = await setup()
+    await app.watch('add', '../public/icons/group.svg')
+    await app.watch('unlink', '/project/public/icons/group.SVG')
+    await app.watch('change', '../public/icons/group.svg')
+    await app.watch('add', '../public/photo.jpg')
+    expect(mocks.updateTemplates).toHaveBeenCalledTimes(2)
+    expect(mocks.loadContent).toHaveBeenCalledTimes(3)
+    expect(app.restart).not.toHaveBeenCalled()
+  })
+
   it('is lenient in development, and reloads in place when content/ or schemas/ change', async () => {
     const app = await setup()
     expect(mocks.loadContent).toHaveBeenLastCalledWith('/project', expect.objectContaining({ strict: false }))
-    expect(app.nuxt.options.watch).toEqual(['../content', '../schemas'])
+    expect(app.nuxt.options.watch).toEqual(['../content', '../schemas', '../public'])
 
     await app.watch('change', '/project/content/talks.yml')
     await app.watch('add', '/project/schemas/outreach.ts')
@@ -177,7 +188,9 @@ describe('the layout', () => {
   it('is the one vitakit.layout names, and a name that does not exist fails a build with the ones that do', async () => {
     const app = await setup({ dev: false, options: { layout: 'classic' } })
     expect((await app.layouts()).default!.file).toBe(PACKAGED)
-    await expect(setup({ dev: false, options: { layout: 'clasic' } }))
+    const invalid = await setup({ dev: false, options: { layout: 'clasic' } })
+    expect(await invalid.layouts({ default: OWN })).toEqual({ default: OWN })
+    await expect(invalid.layouts())
       .rejects.toThrow('nuxt.config.ts: vitakit.layout: there is no layout "clasic"; the layouts are "centered", "classic"')
   })
 
@@ -192,6 +205,10 @@ describe('the layout', () => {
     expect(error).toHaveBeenCalledWith(expect.stringContaining('[vitakit] 1 problem(s):\n  nuxt.config.ts: vitakit.layout: there is no layout "clasic"'))
 
     await app.watch('change', '/project/content/talks.yml')
+    expect(written().issues).toEqual([issue])
+    await app.layouts({ default: OWN })
+    expect(written().issues).toEqual([])
+    await app.layouts({})
     expect(written().issues).toEqual([issue])
     error.mockRestore()
   })

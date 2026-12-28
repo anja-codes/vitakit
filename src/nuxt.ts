@@ -23,6 +23,7 @@ import {
 import icon, { type ModuleOptions as IconOptions } from '@nuxt/icon'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
+import { relative, resolve } from 'node:path'
 import type { NuxtModule } from '@nuxt/schema'
 import { loadContent } from './content'
 import { sectionTypeSources, sectionTypesDeclaration } from './section-types'
@@ -81,36 +82,22 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     const resolver = createResolver(import.meta.url)
     const rootDir = options.rootDir ?? nuxt.options.rootDir
 
-    // A layout that does not exist fails a build. While developing, the site
-    // uses the default layout meanwhile and the problem banner says why, so a
-    // typo in nuxt.config.ts does not take every page down.
-    const layoutsDir = resolver.resolve('./runtime/layouts')
-    const configIssues: ContentIssue[] = []
-    let layout = await layoutFile(layoutsDir, options.layout ?? DEFAULT_LAYOUT)
-    if (!layout.ok) {
-      if (!nuxt.options.dev) fail('nuxt.config.ts', `vitakit.layout: ${layout.reason}`)
-      configIssues.push({ where: 'nuxt.config.ts', message: `vitakit.layout: ${layout.reason}. Until then, the site uses "${DEFAULT_LAYOUT}".` })
-      layout = await layoutFile(layoutsDir, DEFAULT_LAYOUT)
-      if (!layout.ok) fail('nuxt.config.ts', `vitakit.layout: ${layout.reason}`)
-    }
-    const layoutPath = layout.file
-
-    const load = async (strict: boolean): Promise<VitakitContent> => {
-      const loaded = await loadContent(rootDir, {
-        strict,
-        baseURL: nuxt.options.app.baseURL,
-        // The website never sees anything but public entries; `cv` and `private`
-        // exist for the LaTeX side and must not reach the browser bundle.
-        maxVisibility: 'public',
-      })
-      // Problems in the configuration stay listed while content reloads.
-      return configIssues.length ? { ...loaded, issues: [...configIssues, ...loaded.issues] } : loaded
-    }
+    const load = (strict: boolean) => loadContent(rootDir, {
+      strict,
+      baseURL: nuxt.options.app.baseURL,
+      // The website never sees anything but public entries; `cv` and `private`
+      // exist for the LaTeX side and must not reach the browser bundle.
+      maxVisibility: 'public',
+    })
 
     // Builds are strict so CI cannot publish broken content; dev is lenient so
     // a typo cannot kill the server (a throw in setup() is unrecoverable).
     let content = await load(!nuxt.options.dev)
     report(content)
+    // Nuxt discovers local layouts after setup. Keep the layout warning separate
+    // so content edits cannot clear it, and adding a local layout can.
+    let layoutIssue: ContentIssue | undefined
+    const withLayoutIssue = () => layoutIssue ? { ...content, issues: [layoutIssue, ...content.issues] } : content
 
     // Pages showing a list that does not exist, checked once per build. In
     // development the page itself says so, and no Vue file is watched for it.
@@ -127,7 +114,7 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     addTemplate({
       filename: TEMPLATE,
       write: true,
-      getContents: () => `export default ${JSON.stringify(content)}\n`,
+      getContents: () => `export default ${JSON.stringify(withLayoutIssue())}\n`,
     })
 
     addTypeTemplate({
@@ -187,9 +174,25 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     // deleting app/layouts/default.vue during `nuxt dev` is followed. Nuxt
     // keeps the list between rebuilds, so our own earlier entry is replaced,
     // not mistaken for the project's.
-    nuxt.hook('app:templates', (app) => {
+    const layoutsDir = resolver.resolve('./runtime/layouts')
+    let layoutPath: string | undefined
+    nuxt.hook('app:templates', async (app) => {
       const current = app.layouts.default
-      if (current && current.file !== layoutPath) return
+      if (current && current.file !== layoutPath) {
+        layoutIssue = undefined
+        return
+      }
+      let layout = await layoutFile(layoutsDir, options.layout ?? DEFAULT_LAYOUT)
+      if (!layout.ok) {
+        if (!nuxt.options.dev) fail('nuxt.config.ts', `vitakit.layout: ${layout.reason}`)
+        if (!layoutIssue) {
+          layoutIssue = { where: 'nuxt.config.ts', message: `vitakit.layout: ${layout.reason}. Until then, the site uses "${DEFAULT_LAYOUT}".` }
+          report(withLayoutIssue())
+        }
+        layout = await layoutFile(layoutsDir, DEFAULT_LAYOUT)
+        if (!layout.ok) fail('nuxt.config.ts', `vitakit.layout: ${layout.reason}`)
+      }
+      layoutPath = layout.file
       app.layouts.default = { name: 'default', file: layoutPath }
     })
 
@@ -202,14 +205,20 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     await watchComponentOverrides(nuxt, resolver.resolve('./runtime/components'))
 
     // Watch paths are relative to srcDir (`app/`).
-    nuxt.options.watch.push('../content', '../schemas')
+    for (const dir of ['content', 'schemas', 'public']) {
+      nuxt.options.watch.push(relative(nuxt.options.srcDir, resolve(rootDir, dir)).replaceAll('\\', '/'))
+    }
 
     // Recompile in place instead of restarting Nuxt, so that fixing a file
     // recovers without losing the dev server.
     nuxt.hook('builder:watch', async (event, path) => {
-      if (!/[/\\](content|schemas)[/\\]/.test(path)) return
+      const file = relative(rootDir, resolve(nuxt.options.srcDir, path)).replaceAll('\\', '/')
+      const addedOrRemoved = event === 'add' || event === 'unlink'
+      // Profile validation checks whether custom icons exist, not their contents.
+      const iconChanged = addedOrRemoved && file.startsWith('public/') && /\.svg$/i.test(file)
+      if (!iconChanged && !/^(content|schemas)\//.test(file)) return
       // A section or a schema file added or removed: which sections are typed, and how.
-      if (event === 'add' || event === 'unlink') {
+      if (!iconChanged && addedOrRemoved) {
         const found = await sectionTypeSources(rootDir)
         if (JSON.stringify(found) !== JSON.stringify(sections)) {
           sections = found
