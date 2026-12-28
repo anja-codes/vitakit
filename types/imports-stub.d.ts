@@ -7,5 +7,4 @@
 declare module '#imports' {
   export { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
   export function useRoute(): { fullPath: string, path: string }
-  export function useRuntimeConfig(): { public: Record<string, unknown> }
 }

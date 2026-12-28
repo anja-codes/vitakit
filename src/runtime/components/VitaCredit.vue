@@ -1,17 +1,11 @@
 <script setup lang="ts">
-/**
- * vitakit's credit: the fox and "Built with vitakit", linking to vitakit's
- * site. The layouts show it in their footer; `vitakit: { credit: false }` in
- * nuxt.config.ts turns it off, and then it renders nothing. The fox is drawn in
- * the colour of the text around it; the theme decides how the two sit.
- */
-import { useCredit } from '#imports'
+import { useProfile } from '#imports'
 
-const shown = useCredit()
+const profile = useProfile()
 </script>
 
 <template>
-  <p v-if="shown" class="vita-credit">
+  <p v-if="profile.credit" class="vita-credit">
     <!-- The text, which screen readers read; the theme sets the fox before it. -->
     <span class="vita-credit__text">Built with <a href="https://vitakit.anja.codes/">vitakit</a></span>
     <!-- assets/logo/logo_geometric.svg, in the colour of the text. -->

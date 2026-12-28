@@ -11,8 +11,9 @@ export const migrate: CommandSpec = {
   },
   project: true,
   help: run => `
-Updates old settings and names the original CV design in the preamble without
-restyling it. Everything is shown before writing; what cannot be
+Updates old settings and keeps the original CV design. If your profile has no
+credit setting, proposes credit: true for the footer. Set credit: false in
+content/profile.yml to opt out. Everything is shown before writing; what cannot be
 changed safely is listed for you to do by hand. Running it again changes
 nothing that is up to date.
 

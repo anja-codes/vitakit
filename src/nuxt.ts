@@ -46,11 +46,6 @@ export interface ModuleOptions {
    * project's own `app/layouts/default.vue` wins over it.
    */
   layout?: string
-  /**
-   * vitakit's credit in the layout's footer: the fox and "Built with vitakit".
-   * On by default.
-   */
-  credit?: boolean
 }
 
 /**
@@ -173,9 +168,6 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     // the name a project gives `<Icon>`; bundled with the app like vitakit's
     // runtime, because it imports the app's own build files.
     nuxt.options.build.transpile.push('@nuxt/icon')
-
-    // The credit, for VitaCredit and the layouts (`useCredit()`).
-    nuxt.options.runtimeConfig.public.vitakit = { credit: options.credit !== false }
 
     // The packaged layout is the default one unless the project has a layout
     // of that name. Decided whenever Nuxt assembles the app, so creating or

@@ -114,27 +114,24 @@ the icons come with vitakit. The links in `content/profile.yml` can be
 [icons](../content/profile-and-pages.md#links), and `<VitaProfile />` shows who
 you are at the top of a page.
 
-**What `migrate` does.** On the website, vitakit's credit is a
-component now, `<VitaCredit />`, the fox and "Built with vitakit". If the
-`footer` in `content/profile.yml` is still the credit the creator wrote, it
-goes, and the credit takes its place: in your `app/layouts/default.vue`, the
-line the creator wrote to show the footer becomes `<VitaCredit />`, and your
-`main.css` gets the credit's rules at its end. If that line is not there
-exactly — you changed it — `migrate` leaves the layout and the footer alone,
-and says what to do by hand.
+**Footer and credit.** Upgrading alone does not add the fox or “Built with
+vitakit”. If `content/profile.yml` has no `credit` setting, `migrate` proposes
+`credit: true`. It keeps your own `footer` text, replacing only the old starter
+credit. For example:
 
-```
-~ content/profile.yml   vitakit's credit is shown by the layout now, VitaCredit
-  - # Inline Markdown, shown quietly at the bottom of every page.
-  - footer: Built with [vitakit](https://vitakit.anja.codes/).
-  + # Inline Markdown of your own, shown quietly at the bottom of every page,
-  + # beside vitakit's credit. For example:
-  + # footer: Last updated in December 2026.
+```diff
+- footer: Built with [vitakit](https://vitakit.anja.codes/).
++ credit: true
 ```
 
-A footer of your own stays, and `vitakit: { credit: false }` in
-`nuxt.config.ts` keeps the credit from showing beside it; delete that line to
-show both.
+To opt out, put `credit: false` in `content/profile.yml` before or after
+migration. `migrate` leaves an explicit setting alone. If you still have the
+old credit as ordinary text in `footer`, remove that text separately.
+
+For the old starter layout, `migrate` adds `<VitaCredit />` alongside your
+optional footer and adds its styles to the project's own `main.css`. If it
+cannot safely edit the profile or layout, it leaves them alone and explains
+what to do by hand.
 
 Nothing else changes by itself. Your `app/assets/css/main.css` and
 `app/layouts/default.vue` were written into your project by the creator and

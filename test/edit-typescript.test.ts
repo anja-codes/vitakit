@@ -114,10 +114,7 @@ describe('setting an option in nuxt.config.ts', () => {
 
   it('adds the option to the object, on its own line or on the object\'s one line', () => {
     expect(value("export default defineNuxtConfig({\n  vitakit: {\n    katexCss: false,\n  },\n})\n"))
-      .toBe("export default defineNuxtConfig({\n  vitakit: {\n    katexCss: false,\n    layout: 'other',\n  },\n})\n")
-    // A last option without a comma gets one.
-    expect(value("export default defineNuxtConfig({\n  vitakit: {\n    // KaTeX's stylesheet\n    katexCss: false\n  },\n})\n"))
-      .toBe("export default defineNuxtConfig({\n  vitakit: {\n    // KaTeX's stylesheet\n    katexCss: false,\n    layout: 'other',\n  },\n})\n")
+      .toBe("export default defineNuxtConfig({\n  vitakit: {\n    layout: 'other',\n    katexCss: false,\n  },\n})\n")
     expect(value("export default defineNuxtConfig({\n  vitakit: { katexCss: false },\n})\n"))
       .toBe("export default defineNuxtConfig({\n  vitakit: { layout: 'other', katexCss: false },\n})\n")
     expect(value("export default defineNuxtConfig({\n  vitakit: {},\n})\n"))
@@ -140,16 +137,5 @@ describe('setting an option in nuxt.config.ts', () => {
     ['a config that is not defineNuxtConfig({ ... })', 'export default config\n', 'its default export is not defineNuxtConfig({ ... })'],
   ])('does not guess with %s', (_case, source, reason) => {
     expect(set(source)).toEqual({ ok: false, reason })
-  })
-})
-
-describe('setting a boolean option in nuxt.config.ts', () => {
-  it('adds it, or replaces true or false as written, and refuses to put it where a string is', () => {
-    expect(setNuxtConfigOption("export default defineNuxtConfig({\n  vitakit: {\n    layout: 'classic',\n  },\n})\n", 'vitakit', 'credit', false))
-      .toEqual({ ok: true, value: "export default defineNuxtConfig({\n  vitakit: {\n    layout: 'classic',\n    credit: false,\n  },\n})\n" })
-    expect(setNuxtConfigOption('export default defineNuxtConfig({\n  vitakit: { credit: true },\n})\n', 'vitakit', 'credit', false))
-      .toEqual({ ok: true, value: 'export default defineNuxtConfig({\n  vitakit: { credit: false },\n})\n' })
-    expect(setNuxtConfigOption("export default defineNuxtConfig({\n  vitakit: { credit: 'yes' },\n})\n", 'vitakit', 'credit', false))
-      .toEqual({ ok: false, reason: 'vitakit.credit is not written as true or false' })
   })
 })

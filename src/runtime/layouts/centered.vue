@@ -11,10 +11,9 @@
  * the theme's tokens only, so it fits any theme: the header is as wide as
  * `--container-wide`, the page as `--container-content`, as in `classic`.
  */
-import { useCredit, useMobileMenu, useProfile } from '#imports'
+import { useMobileMenu, useProfile } from '#imports'
 
 const profile = useProfile()
-const credit = useCredit()
 // The menu on small screens: open, closed, and focus and scrolling around it.
 const { menuOpen, menuButton, closeButton, openMenu, closeMenu } = useMobileMenu()
 </script>
@@ -84,7 +83,7 @@ const { menuOpen, menuButton, closeButton, openMenu, closeMenu } = useMobileMenu
             <span class="hidden text-faint sm:inline" aria-hidden="true">|</span>
             <VitaMarkdown class="text-xs text-faint" :html="profile.footerHtml" />
           </template>
-          <template v-if="credit">
+          <template v-if="profile.credit">
             <span class="hidden text-faint sm:inline" aria-hidden="true">|</span>
             <VitaCredit class="text-xs text-faint" />
           </template>

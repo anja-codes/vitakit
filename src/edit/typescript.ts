@@ -332,18 +332,18 @@ function nuxtConfigObject(source: string): Recognized<ObjectExpression> {
 }
 
 /**
- * Set `option` of `key` in `nuxt.config.ts` to a plain string or a boolean,
- * such as `vitakit: { layout: 'classic' }`: replacing the value as written, adding the
+ * Set `option` of `key` in `nuxt.config.ts` to a plain string, such as
+ * `vitakit: { layout: 'classic' }`: replacing the value as written, adding the
  * option to the object, or adding the object after `modules`. Everything
  * else in the file stays as it is; what cannot be edited safely -- a spread,
  * a computed value -- is not recognized.
  */
-export function setNuxtConfigOption(source: string, key: string, option: string, value: string | boolean): Recognized<string> {
+export function setNuxtConfigOption(source: string, key: string, option: string, value: string): Recognized<string> {
   const located = nuxtConfigObject(source)
   if (!located.ok) return located
   const config = located.value
   const firstQuote = /(['"])/.exec(source.slice(config.start!, config.end!))?.[1] ?? "'"
-  const literal = typeof value === 'boolean' ? String(value) : `${firstQuote}${value}${firstQuote}`
+  const literal = `${firstQuote}${value}${firstQuote}`
   const unsure = (object: ObjectExpression) => object.properties.some(candidate => candidate.type === 'SpreadElement' || keyName(candidate) === undefined)
 
   const moduleOptions = config.properties.find(candidate => keyName(candidate) === key)
@@ -366,10 +366,6 @@ export function setNuxtConfigOption(source: string, key: string, option: string,
   const property = object.properties.find(candidate => keyName(candidate) === option)
   if (property?.type === 'ObjectProperty') {
     const current = unwrap(property.value as Expression)
-    if (typeof value === 'boolean') {
-      if (current.type !== 'BooleanLiteral') return { ok: false, reason: `${key}.${option} is not written as true or false` }
-      return { ok: true, value: `${source.slice(0, current.start!)}${literal}${source.slice(current.end!)}` }
-    }
     if (current.type !== 'StringLiteral' && !(current.type === 'TemplateLiteral' && !current.expressions.length)) {
       return { ok: false, reason: `${key}.${option} is not written as a string` }
     }
@@ -386,9 +382,6 @@ export function setNuxtConfigOption(source: string, key: string, option: string,
     const at = object.properties[0]!.start!
     return { ok: true, value: `${source.slice(0, at)}${option}: ${literal}, ${source.slice(at)}` }
   }
-  // After the last option, so that comments above the others stay with them;
-  // with a comma after that option first, if it has none.
-  const last = object.properties[object.properties.length - 1]!
-  const withComma = /^\s*,/.test(source.slice(last.end!)) ? source : `${source.slice(0, last.end!)},${source.slice(last.end!)}`
-  return { ok: true, value: insertLinesAfter(withComma, last.end!, [`${indentationAt(source, last.start!)}${option}: ${literal},`]) }
+  const first = object.properties[0]!
+  return { ok: true, value: insertLinesBefore(source, first.start!, [`${indentationAt(source, first.start!)}${option}: ${literal},`]) }
 }

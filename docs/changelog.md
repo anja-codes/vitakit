@@ -60,10 +60,9 @@ dark header; the layouts `classic` and `centered`. A project's
 - **New components.** `VitaProfile`: portrait, name, position, affiliation
   and email, which new projects' home page uses. `VitaSocials`: the links as
   icons. `VitaIcon`: one icon. See [components](./website/components.md).
-- **vitakit's credit**, the fox and "Built with vitakit", is part of the
-  layouts' footer; `vitakit: { credit: false }` in `nuxt.config.ts` turns it
-  off. The `footer` in `content/profile.yml` is for text of your own beside
-  it.
+- **Footer credit.** New projects set `credit: true` in `content/profile.yml`
+  to show the fox and “Built with vitakit”. Set it to `false` to hide it.
+  The optional `footer` text is independent.
 - **Nothing is fetched.** The themes' fonts — Inter, Source Sans 3 and Fjord
   One, every weight a family has — and the icons are part of vitakit: neither
   a visitor's browser nor the build fetches them from a font or icon service.
@@ -106,13 +105,11 @@ try it. See [designs](./pdf/styling.md#choosing-a-design).
 
 ### Updating from 0.5
 
-`migrate` sees to the footer: if it is still the credit the creator wrote,
-it goes, and the credit with the fox takes its place, also in the layout the
-creator wrote; a footer of your own stays, and the credit is turned off
-beside it.
+Without a `credit` setting, upgrading does not add a credit. `migrate` shows
+`credit: true` in the proposed changes, replacing the old starter attribution
+if present. It keeps your own footer text and respects an explicit `false`.
 
-Otherwise, an existing
-project's `main.css` and `app/layouts/default.vue` are its own theme and
+Otherwise, an existing project's `main.css` and `app/layouts/default.vue` are its own theme and
 layout, as if ejected, and win over vitakit's. To use vitakit's, replace the
 styles in `main.css` with the theme's import and move `default.vue` away;
 step by step, also for the links and the profile:

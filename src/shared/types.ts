@@ -175,6 +175,8 @@ export interface Profile {
   nav: Link[]
   /** Rendered inline Markdown, or an empty string. */
   footerHtml: string
+  /** Show the fox and “Built with vitakit” in the website footer. */
+  credit: boolean
 }
 
 /** A problem in content or settings, reported in the browser during development. */

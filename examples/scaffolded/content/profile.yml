@@ -35,6 +35,8 @@ nav:
   - { label: Publications, to: /publications/ }
   - { label: CV, to: /cv/ }
 
-# Inline Markdown of your own, shown quietly at the bottom of every page,
-# beside vitakit's credit. For example:
+# Optional text at the bottom of every page (inline Markdown).
 # footer: Last updated in December 2026.
+
+# Show the fox and “Built with vitakit”. Set to false to hide it.
+credit: true

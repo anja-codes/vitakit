@@ -46,7 +46,7 @@ async function setup({ rootDir = '/project', srcDir = '/project/app', dev = true
     for (const handler of hooks.get(name) ?? []) await handler(...args)
   }
   const nuxt = {
-    options: { rootDir, srcDir, dev, buildDir: '/project/.nuxt', app: { baseURL: '/sub/' }, alias: {}, css: [], build: { transpile: [] }, watch: [], runtimeConfig: { public: {} as Record<string, unknown> }, ...icon ? { icon } : {} },
+    options: { rootDir, srcDir, dev, buildDir: '/project/.nuxt', app: { baseURL: '/sub/' }, alias: {}, css: [], build: { transpile: [] }, watch: [], ...icon ? { icon } : {} },
     hook: (name: string, handler: (...args: unknown[]) => unknown) => hooks.set(name, [...hooks.get(name) ?? [], handler]),
     callHook: async (name: string) => name === 'restart' ? restart() : undefined,
   }
@@ -235,12 +235,5 @@ describe('the icons', () => {
     expect(options.provider).toBe('iconify')
     expect(options.customCollections).toEqual([mine, expect.objectContaining({ prefix: 'vitakit' })])
     expect(options.clientBundle).toEqual({ scan: true, icons: ['mine:a', ...VITAKIT_ICONS] })
-  })
-})
-
-describe('the credit', () => {
-  it('shows unless vitakit.credit is false', async () => {
-    expect((await setup({ dev: false })).nuxt.options.runtimeConfig.public.vitakit).toEqual({ credit: true })
-    expect((await setup({ dev: false, options: { credit: false } })).nuxt.options.runtimeConfig.public.vitakit).toEqual({ credit: false })
   })
 })

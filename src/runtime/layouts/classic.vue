@@ -70,7 +70,7 @@ const { menuOpen, menuButton, closeButton, openMenu, closeMenu } = useMobileMenu
           <p>&copy; {{ new Date().getFullYear() }} {{ profile.name }}</p>
           <VitaSocials class="justify-center sm:justify-start" />
           <!-- Your footer from content/profile.yml, and vitakit's credit. -->
-          <div class="flex flex-wrap items-end justify-center gap-x-4 gap-y-2 text-xs text-faint sm:ml-auto">
+          <div v-if="profile.footerHtml || profile.credit" class="flex flex-wrap items-end justify-center gap-x-4 gap-y-2 text-xs text-faint sm:ml-auto">
             <VitaMarkdown v-if="profile.footerHtml" :html="profile.footerHtml" />
             <VitaCredit />
           </div>
