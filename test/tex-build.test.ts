@@ -268,6 +268,28 @@ describe('the document class', () => {
     expect(existsSync(join(root, 'cv-tex/generated/cv/vitakit-cv.cls'))).toBe(false)
     expect(await readFile(join(root, 'cv-tex/vitakit-cv.cls'), 'utf8')).toBe('% mine\n')
   })
+
+  describe('ejected before designs', () => {
+    const OLD_CLASS = { 'cv-tex/vitakit-cv.cls': '\\newcommand{\\vitaheader}{}\n' }
+    const SHARED = '\\documentclass{vitakit-cv}\n\\input{preamble}\n\\begin{document}\n\\vitasection{talks}\n\\end{document}\n'
+
+    it.each([
+      ['the shared preamble', { 'cv-tex/cv.tex': SHARED, 'cv-tex/preamble.tex': '% mine\n\\vitadesign{folio}\n' }, 'cv-tex/preamble.tex:2: \\vitadesign is not defined by cv-tex/vitakit-cv.cls'],
+      ['the document', { 'cv-tex/cv.tex': DOCUMENT.replace('\\begin', '\\vitapalette{tundra}\n\\begin') }, 'cv-tex/cv.tex:2: \\vitapalette is not defined'],
+      ['a file the preamble inputs', { 'cv-tex/cv.tex': SHARED, 'cv-tex/preamble.tex': '\\input{colours.tex}\n', 'cv-tex/colours.tex': '\\vitapalette{monochrome}\n' }, 'cv-tex/colours.tex:1'],
+    ])('stops where %s uses what the class lacks, and says how to update it', async (_case, files, message) => {
+      const root = await project({ ...BASE, ...OLD_CLASS, ...files })
+      await expect(build(root)).rejects.toThrow(message)
+      await expect(build(root)).rejects.toThrow('Run vitakit eject vitakit-cv.cls --force for the current class (your copy is kept as a backup), or remove the line')
+    })
+
+    it('builds where the commands are only mentioned in comments, or the class defines them', async () => {
+      const root = await project({ ...BASE, ...OLD_CLASS, 'cv-tex/cv.tex': SHARED, 'cv-tex/preamble.tex': '% \\vitapalette{tundra}  % basic, tundra\n\\vitadesignish\n' })
+      await expect(build(root)).resolves.toHaveLength(1)
+      await writeFiles(root, { 'cv-tex/preamble.tex': '\\vitadesign{plain}\n\\vitapalette{basic}\n', 'cv-tex/vitakit-cv.cls': '\\newcommand{\\vitadesign}[1]{}\n\\newcommand{\\vitapalette}[1]{}\n' })
+      await expect(build(root)).resolves.toHaveLength(1)
+    })
+  })
 })
 
 describe('paths on the site', () => {

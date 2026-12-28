@@ -22,6 +22,29 @@ jobs:
       # @anja.codes/create-vitakit template.
       - run: pnpm check
 
+  # The tests that compile with LaTeX, which skip themselves without it: the
+  # designs, the palettes and Plain against the class of vitakit 0.5, and whole
+  # builds with latexmk and Biber. Here they fail instead of skipping.
+  latex:
+    name: LaTeX tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: TeX Live, Biber and Poppler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends latexmk lmodern texlive-latex-extra texlive-bibtex-extra biber poppler-utils
+      - run: pnpm build
+      - run: pnpm test
+        env:
+          VITAKIT_REQUIRE_TEX: '1'
+
   example:
     name: Scaffolded example
     needs: package
