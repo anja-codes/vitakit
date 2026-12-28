@@ -3,6 +3,7 @@ packages:
   - create
   - docs
   - examples/scaffolded
+  - examples/preview
 
 onlyBuiltDependencies:
   - '@parcel/watcher'

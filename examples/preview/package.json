@@ -1,0 +1,30 @@
+{
+  "name": "vitakit-preview",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.29.1",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "typecheck": "nuxt typecheck",
+    "check": "pnpm generate && pnpm typecheck && vitakit verify"
+  },
+  "dependencies": {
+    "@anja.codes/vitakit": "workspace:*",
+    "@tailwindcss/vite": "^4.3.3",
+    "nuxt": "^4.5.2",
+    "tailwindcss": "^4.3.3",
+    "vue": "^3.5.43",
+    "vue-router": "^5.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.2",
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.3.11",
+    "zod": "^4.6.5"
+  }
+}

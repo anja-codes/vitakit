@@ -1,5 +1,14 @@
 # Styling
 
+<script setup>
+import { withBase } from 'vitepress'
+</script>
+
+<a :href="withBase('/preview/')" target="_self">Try the live preview</a>.
+Open **Try designs** to switch themes and layouts on a fictional researcher's
+site. Browse the CV, research and publications with your choice, or copy
+the command under **Use this design on my site**.
+
 The website's design is a **theme**, a stylesheet vitakit ships, written with
 [Tailwind CSS](https://tailwindcss.com). Your `app/assets/css/main.css` imports it,
 and everything you change goes below that import:

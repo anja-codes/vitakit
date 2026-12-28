@@ -1,0 +1,7 @@
+- date: { from: 2024, to: present }
+  position: Assistant Professor
+  institution: Institute of Mathematics, Linden University
+- date: { from: 2021, to: 2024 }
+  position: Postdoctoral Researcher
+  institution: Westhaven Institute of Technology
+  project: { title: Random structures and efficient search, funder: Westhaven Research Fund }

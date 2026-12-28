@@ -1,4 +1,8 @@
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { cpSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import sirv from "sirv";
 import { slug } from "github-slugger";
 import { defineConfig, type DefaultTheme } from "vitepress";
 import { katex } from "@mdit/plugin-katex";
@@ -94,10 +98,32 @@ const pdf: DefaultTheme.SidebarItem[] = [
   },
 ];
 
+// A separate static Nuxt site, not a VitePress route. The links use
+// target="_self" so the browser, not the docs router, handles navigation.
+function buildPreview(base: string) {
+  const cwd = fileURLToPath(new URL("../../examples/preview/", import.meta.url));
+  const env = { ...process.env, NUXT_APP_BASE_URL: `${base}preview/` };
+  execFileSync("pnpm", ["run", "generate"], { cwd, env, stdio: "inherit" });
+  execFileSync("pnpm", ["exec", "vitakit", "verify"], { cwd, env, stdio: "inherit" });
+  return join(cwd, ".output/public");
+}
+
 export default defineConfig({
   title: "vitakit",
   description: "Structured CV data in, academic website and LaTeX CV out.",
   cleanUrls: true,
+  buildEnd({ site, outDir }) {
+    cpSync(buildPreview(site.base), join(outDir, "preview"), { recursive: true });
+  },
+  vite: {
+    plugins: [{
+      name: "vitakit-preview",
+      configureServer(server) {
+        const base = server.config.base;
+        server.middlewares.use(`${base}preview`, sirv(buildPreview(base)));
+      },
+    }],
+  },
   // Generated from an icon in assets/logo/ by `pnpm --filter ./docs favicons`.
   head: [
     ["link", { rel: "icon", href: "/favicon.ico", sizes: "32x32" }],
@@ -121,6 +147,7 @@ export default defineConfig({
     siteTitle: false,
     nav: [
       { text: "Guide", link: "/guide/tutorial/", activeMatch: "^/guide/" },
+      { text: "Live preview", link: "/preview/", target: "_self" },
       { text: "CLI", link: "/cli/", activeMatch: "^/cli/" },
       { text: "Content", link: "/content/", activeMatch: "^/content/" },
       { text: "Website", link: "/website/", activeMatch: "^/website/" },

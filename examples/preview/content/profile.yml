@@ -1,0 +1,16 @@
+name: Mira Linden
+title: Assistant Professor
+affiliation: Institute of Mathematics, Linden University
+email: mira.linden@example.org
+avatar: /img/mira.svg
+summary: I study the mathematics of branching, from the shape of random trees to the cost of searching them.
+links:
+  - { label: ORCID, url: https://orcid.org/ }
+  - { label: arXiv, url: https://arxiv.org/archive/math.CO }
+  - { label: GitHub, url: https://github.com/ }
+nav:
+  - { label: About, to: / }
+  - { label: Research, to: /research/ }
+  - { label: Publications, to: /publications/ }
+  - { label: CV, to: /cv/ }
+footer: A fictional profile built with [vitakit](https://vitakit.anja.codes/).
