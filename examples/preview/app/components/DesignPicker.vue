@@ -1,4 +1,33 @@
 <script setup lang="ts">
+import { themes, layouts } from '#build/preview/designs'
+
+const diagrams = new Map(Object.entries({
+  classic: 'M6 5h14v2H6zM38 5h18v2H38zM6 12h24v4H6z',
+  centered: 'M6 5h10v2H6zM24 5h14v2H24zM46 5h10v2H46zM19 12h24v4H19z',
+}))
+
+// Let the browser resolve var(), color-mix() and Tailwind's palette locally,
+// without applying any of the inactive themes to the page.
+function swatch(css: string) {
+  const sheet = new CSSStyleSheet()
+  sheet.replaceSync(css)
+  const tokens: Record<string, string> = {}
+  function collect(rules: CSSRuleList) {
+    for (const rule of rules) {
+      if ('cssRules' in rule && rule.cssRules instanceof CSSRuleList) collect(rule.cssRules)
+      if (rule instanceof CSSStyleRule && rule.selectorText.includes(':root')) {
+        for (const key of rule.style) {
+          if (key.startsWith('--')) tokens[key] = rule.style.getPropertyValue(key)
+        }
+      }
+    }
+  }
+  collect(sheet.cssRules)
+  return tokens
+}
+const layoutNames = Array.from(layouts.keys())
+const palettes = Array.from(themes, ([name, css]) => ({ name, tokens: swatch(css) }))
+
 const theme = defineModel<string>('theme', { required: true })
 const layout = defineModel<string>('layout', { required: true })
 const base = useRuntimeConfig().app.baseURL
@@ -36,20 +65,19 @@ async function copy() {
       </div>
       <fieldset>
         <legend>Theme</legend>
-        <label v-for="name in ['basic', 'tundra']" :key="name">
+        <label v-for="{ name, tokens } in palettes" :key="name">
           <input v-model="theme" type="radio" name="theme" :value="name">
-          <span class="palette" :class="name" aria-hidden="true" />
+          <span class="palette" :style="tokens" aria-hidden="true" />
           {{ name }}
         </label>
       </fieldset>
       <fieldset>
         <legend>Layout</legend>
-        <label v-for="name in ['classic', 'centered']" :key="name">
+        <label v-for="name in layoutNames" :key="name">
           <input v-model="layout" type="radio" name="layout" :value="name">
           <svg width="62" height="32" viewBox="0 0 62 32" aria-hidden="true" fill="currentColor">
             <rect x="1" y="1" width="60" height="30" rx="3" fill="none" stroke="currentColor" opacity=".55" />
-            <path v-if="name === 'classic'" d="M6 5h14v2H6zM38 5h18v2H38zM6 12h24v4H6z" />
-            <path v-else d="M6 5h10v2H6zM24 5h14v2H24zM46 5h10v2H46zM19 12h24v4H19z" />
+            <path :d="diagrams.get(name) ?? 'M6 6h50v2H6zM6 12h18v4H6z'" />
             <path d="M6 20h50v2H6zM6 25h34v2H6z" opacity=".45" />
           </svg>
           {{ name }}
@@ -118,7 +146,7 @@ async function copy() {
 .top, .actions { display: flex; align-items: center; justify-content: space-between; }
 .top { font-size: 17px; }
 .top button { width: 36px; margin: -6px -6px -6px 0; font-size: 24px; color: #61554e; }
-fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
 legend { margin-bottom: 6px; color: #61554e; font-size: 13px; }
 label {
   position: relative;
@@ -128,6 +156,7 @@ label {
   padding: 9px;
   border-radius: 10px;
   border: 1px solid #dcd1c8;
+  overflow-wrap: anywhere;
   text-transform: capitalize;
   cursor: pointer;
 }
@@ -135,9 +164,13 @@ input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cur
 label:hover { background: #f7f1eb; }
 label:has(:checked) { color: #913f1e; background: #fff2e9; border-color: #b45229; box-shadow: inset 0 0 0 1px #b45229; }
 label:has(:focus-visible) { outline: 2px solid #342923; outline-offset: 2px; }
-.palette { width: 60px; height: 20px; border-radius: 99px; box-shadow: inset 0 0 0 1px #34292326; }
-.basic { background: linear-gradient(90deg, #171717 33%, #0063ae 33% 67%, white 67%); }
-.tundra { background: linear-gradient(90deg, #182125 33%, #763671 33% 67%, #c0d6df 67%); }
+.palette {
+  width: 60px;
+  height: 20px;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px #34292326;
+  background: linear-gradient(90deg, var(--color-ink) 33%, var(--color-primary) 33% 67%, var(--color-paper) 67%);
+}
 details { border-top: 1px solid #e5dcd5; padding-top: 12px; font-size: 12px; }
 summary { font-size: 14px; cursor: pointer; }
 details p { margin: 10px 0 5px; }

@@ -20,3 +20,10 @@ content and its own design switcher. `pnpm docs:dev` generates it once on
 startup. To work on the preview itself with hot reload, run
 `pnpm --filter ./examples/preview dev` from the repository root. To check a
 project-site deployment, run `pnpm --filter ./docs build --base /vitakit/`.
+
+The preview discovers every packaged `themes/*.css` and `runtime/layouts/*.vue`
+using the same names and defaults as the CLI. After adding a design, run
+`pnpm build` and restart the preview. No registration is needed. The picker
+uses each theme's `--color-ink`, `--color-primary` and `--color-paper` for its
+swatch. For a custom layout thumbnail, optionally add an SVG path to `diagrams`
+in [DesignPicker.vue](../examples/preview/app/components/DesignPicker.vue).

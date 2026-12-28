@@ -1,20 +1,19 @@
 <script setup lang="ts">
-import Classic from '@anja.codes/vitakit/runtime/layouts/classic.vue'
-import Centered from '@anja.codes/vitakit/runtime/layouts/centered.vue'
-import basic from './assets/basic.css?inline'
-import tundra from './assets/tundra.css?inline'
+import { defaultLayout, defaultTheme, layouts, themes } from '#build/preview/designs'
 
-// Only the demo ships both designs. Replace one stylesheet rather than
+// Only the demo ships all designs. Replace one stylesheet rather than
 // layering overrides: the other theme must not leak rules into this one.
-const theme = ref('basic')
-const layout = ref('classic')
-useHead(() => ({ style: [{ key: 'preview-theme', textContent: theme.value === 'basic' ? basic : tundra }] }))
+const theme = ref(defaultTheme)
+const layout = ref(defaultLayout)
+useHead(() => ({ style: [{ key: 'preview-theme', textContent: themes.get(theme.value) }] }))
 
 // Keep the choice on full navigations too (e.g. links in Markdown).
 onMounted(() => {
   try {
-    if (sessionStorage.getItem('vitakit:theme') === 'tundra') theme.value = 'tundra'
-    if (sessionStorage.getItem('vitakit:layout') === 'centered') layout.value = 'centered'
+    const savedTheme = sessionStorage.getItem('vitakit:theme')
+    const savedLayout = sessionStorage.getItem('vitakit:layout')
+    if (savedTheme && themes.has(savedTheme)) theme.value = savedTheme
+    if (savedLayout && layouts.has(savedLayout)) layout.value = savedLayout
   } catch { /* Storage is optional. */ }
 })
 watch([theme, layout], ([nextTheme, nextLayout]) => {
@@ -26,7 +25,7 @@ watch([theme, layout], ([nextTheme, nextLayout]) => {
 </script>
 
 <template>
-  <component :is="layout === 'classic' ? Classic : Centered">
+  <component :is="layouts.get(layout)">
     <NuxtPage />
   </component>
   <ClientOnly>
