@@ -64,8 +64,29 @@
   }}
 \fi
 
-\definecolor{vitalink}{HTML}{1D4ED8}
-\definecolor{vitamuted}{HTML}{555555}
+%% --- colours --------------------------------------------------------------
+%% Choose a palette in preamble.tex, then override any colour with \definecolor.
+%% Each palette sets all six colours, so switching leaves no earlier tint behind.
+\newcommand{\vita@colours}[6]{%
+  \definecolor{vitaprimary}{HTML}{#1}% name and accents
+  \definecolor{vitaheading}{HTML}{#2}% section headings
+  \definecolor{vitalink}{HTML}{#3}% links
+  \definecolor{vitaink}{HTML}{#4}% body
+  \definecolor{vitamuted}{HTML}{#5}% tagline, dates and notes
+  \definecolor{vitarule}{HTML}{#6}}% header rule
+\newcommand{\vita@palette@plain}{\vita@colours{000000}{000000}{1D4ED8}{000000}{555555}{000000}}
+\newcommand{\vita@palette@basic}{\vita@colours{153E63}{214D72}{175A91}{181C21}{505B66}{9EB4C8}}
+\newcommand{\vita@palette@tundra}{\vita@colours{763671}{28373E}{763671}{1D1128}{405864}{91ABB7}}
+\newcommand{\vita@palette@monochrome}{\vita@colours{000000}{000000}{000000}{000000}{444444}{777777}}
+\newcommand{\vitapalette}[1]{%
+  \ifcsname vita@palette@#1\endcsname
+    \csname vita@palette@#1\endcsname
+  \else
+    \ClassError{vitakit-cv}{Unknown palette '#1'. Choose plain, basic, tundra or monochrome}{Check the name in your preamble.}%
+  \fi}
+\@onlypreamble\vitapalette
+\vitapalette{plain}
+\AtBeginDocument{\color{vitaink}}
 \hypersetup{colorlinks=true, urlcolor=vitalink, linkcolor=vitalink, pdfborder={0 0 0}}
 
 %% --- document selection --------------------------------------------------
@@ -88,7 +109,7 @@
 \newsavebox{\vita@portraitbox}
 
 \newcommand{\vita@headertext}{%
-  \noindent{\LARGE\bfseries\vita@name}\par
+  \noindent{\LARGE\bfseries\color{vitaprimary}\vita@name}\par
   \ifx\vita@tagline\empty\else\vspace{0.2em}\noindent{\color{vitamuted}\vita@tagline}\par\fi
   \ifx\vita@contact\empty\else\vspace{0.2em}\noindent{\small\vita@contact}\par\fi}
 
@@ -109,13 +130,13 @@
       \vspace{0pt}\usebox{\vita@portraitbox}
     \end{minipage}\par
   \fi
-  \vspace{1em}\hrule\vspace{1.5em}
+  \vspace{1em}{\color{vitarule}\hrule}\vspace{1.5em}
   \endgroup}
 
 %% --- sections ------------------------------------------------------------
 %% Section headings are real \section commands, so the table of contents and
 %% PDF bookmarks work as usual.
-\titleformat{\section}{\large\bfseries}{}{0pt}{}
+\titleformat{\section}{\large\bfseries\color{vitaheading}}{}{0pt}{}
 \titlespacing*{\section}{0pt}{1.4em}{0.6em}
 
 %% Per-document heading overrides: \vitasectiontitle{teaching}{Courses taught}

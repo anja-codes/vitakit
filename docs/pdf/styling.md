@@ -10,6 +10,33 @@ a preamble works.
 \geometry{margin=2cm}
 ```
 
+## Colours
+
+Choose a palette in `cv-tex/preamble.tex` and rebuild the PDF. This does not
+change your website. Leave the line out for the original **plain** CV (black
+headings, grey dates and blue links), or use `monochrome` for black links and
+grey details. `basic` uses deep blues; `tundra` pairs plum with slate.
+
+```tex
+\vitapalette{tundra}
+```
+
+To change just one colour, use `\definecolor` **after** the palette, or on its
+own. Write six hexadecimal digits without the `#`:
+
+```tex
+\definecolor{vitalink}{HTML}{175A91}
+```
+
+| Colour | Used for |
+|---|---|
+| `vitaprimary` | Your name |
+| `vitaheading` | Section headings |
+| `vitalink` | URLs and internal links |
+| `vitaink` | Body text |
+| `vitamuted` | Position and affiliation, dates, notes |
+| `vitarule` | Line below the header |
+
 ## The macros
 
 Generated files use only a few [macros](./index.md#macros) of vitakit's
