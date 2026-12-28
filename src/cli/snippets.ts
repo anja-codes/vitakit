@@ -12,14 +12,21 @@ import { escapeTex } from '../tex/escape'
 /** `evaluationScore` → `Evaluation score` */
 export function fieldLabel(name: string): string {
   if (name === 'url') return 'Link'
+  if (name === 'coSupervisor') return 'Co-supervisor'
   const words = name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[-_]+/g, ' ').toLowerCase()
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/
-/** `entry.thesis.title` for the path `thesis.title`: each part of a nested field in turn. */
-const access = (object: string, path: string) => path.split('.')
-  .reduce((result, name) => IDENTIFIER.test(name) ? `${result}.${name}` : `${result}['${name}']`, object)
+/** A selected leaf may be shown without the enclosing group's v-if. */
+function access(object: string, path: string, guarded = false): string {
+  return path.split('.').reduce((result, name, index) => {
+    const optional = index > 0 && !guarded
+    return IDENTIFIER.test(name)
+      ? `${result}${optional ? '?.' : '.'}${name}`
+      : `${result}${optional ? '?.' : ''}['${name}']`
+  }, object)
+}
 
 export interface WebSnippet {
   /** One element, or a comment when the value has no obvious markup. */
@@ -32,8 +39,8 @@ export interface WebSnippet {
  * One line of markup showing `field` of `entry`, with the given class;
  * rendered only when the entry has a value.
  */
-export function webFieldSnippet(field: FieldDescription, className = 'vita-entry__note', entry = 'entry'): WebSnippet {
-  const value = access(entry, field.path)
+export function webFieldSnippet(field: FieldDescription, className = 'vita-entry__note', entry = 'entry', guarded = false): WebSnippet {
+  const value = access(entry, field.path, guarded)
   // A part of a group is labelled by its own name: `Supervisor`, not `Thesis.supervisor`.
   const label = fieldLabel(field.path.split('.').pop()!)
   const line = (condition: string, content: string) => `<p v-if="${condition}" class="${className}">${content}</p>`
@@ -67,7 +74,7 @@ export function webFieldSnippet(field: FieldDescription, className = 'vita-entry
   if (field.type === 'group' && !field.several && field.fields?.length) {
     // One line per part, below a check for the group: its parts are typed by
     // the schema, so `entry.thesis.title` reads as written.
-    const parts = field.fields.map(part => webFieldSnippet(part, className, entry))
+    const parts = field.fields.map(part => webFieldSnippet(part, className, entry, true))
     return {
       markup: [`<template v-if="${value}">`, ...parts.map(part => `  ${part.markup}`), '</template>'].join('\n'),
       imports: parts.flatMap(part => part.imports),
@@ -82,7 +89,7 @@ export function webFieldSnippet(field: FieldDescription, className = 'vita-entry
 /** One Eta line adding `field` of `item` to the current entry as a note. */
 export function etaFieldSnippet(field: FieldDescription, item = 'item'): string {
   const value = access(item, field.path)
-  const label = escapeTex(fieldLabel(field.path))
+  const label = escapeTex(fieldLabel(field.path.split('.').pop()!))
   if (field.type === 'link') {
     return field.several
       ? `<%~ it.vita.note\`${label}: \${it.join((${value} ?? []).map(value => it.linked(value)))}\` %>`

@@ -239,7 +239,8 @@ async function planPdf(context: CommandContext, ws: Workspace, inv: Inventory, i
 // Command ---------------------------------------------------------------------
 
 async function selectFields(context: CommandContext, section: SectionInventory | undefined, values: Values, ask: boolean): Promise<FieldDescription[]> {
-  const all = section?.fields ?? []
+  const { selectableFields } = await import('../../fields')
+  const all = selectableFields(section?.fields)
   const requested = strings(values.field)
   const unknown = requested.filter(name => !all.some(field => field.path === name))
   if (unknown.length) {
@@ -248,7 +249,7 @@ async function selectFields(context: CommandContext, section: SectionInventory |
   if (requested.length || !ask || !all.length) return all.filter(field => requested.includes(field.path))
   const { fieldsNotShown } = await import('../authoring')
   const { input } = await import('../prompt')
-  const hidden = fieldsNotShown(all)
+  const hidden = fieldsNotShown(section?.fields)
   context.io.out(`\nFields of ${section!.id}: ${all.map(field => field.path).join(', ')}${hidden.length ? `\nNot shown by the standard layout: ${hidden.join(', ')}` : ''}\n`)
   const answer = await input(context.io, 'Which fields should it show? (separated by commas, - for none)', hidden.join(', ') || '-')
   const chosen = answer === '-' ? [] : answer.split(',').map(name => name.trim()).filter(Boolean)
@@ -265,7 +266,7 @@ export const customize: CommandSpec = {
     'web': { type: 'boolean', description: 'how it looks on the website: a component of your own' },
     'pdf': { type: 'boolean', description: 'how it looks in the PDF: cv-tex/templates/<section>.eta' },
     'schema': { type: 'boolean', description: 'what its entries may contain: schemas/<section>.ts' },
-    'field': { type: 'string', multiple: true, value: '<name>', description: 'show this field (repeatable)' },
+    'field': { type: 'string', multiple: true, value: '<name>', description: 'show a field, e.g. thesis.coSupervisor (repeatable)' },
     'list': { type: 'boolean', description: 'web: your own list markup, for grouping or numbering' },
     'group-by': { type: 'string', value: '<field>', description: 'web, with --list: one group per value of this field, e.g. term' },
     'region': { type: 'string', value: 'note|meta', description: 'web: the line of each entry the fields go on (note)' },

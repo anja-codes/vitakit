@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import type { FieldDescription } from '../../fields'
 import type { Inventory, SectionInventory, DocumentInventory, PageInventory } from '../../inventory'
 import { CommandError, UsageError, type CommandSpec, type CommandContext } from '../command'
 import { block } from '../io'
@@ -30,11 +31,13 @@ async function fieldSnippets(context: CommandContext, inv: Inventory, section: S
   const { existsSync } = await import('node:fs')
   const { join } = await import('node:path')
   const id = section.id
-  const unknown = names.filter(name => !section.fields?.some(field => field.path === name))
+  const { selectableFields } = await import('../../fields')
+  const all = selectableFields(section.fields)
+  const unknown = names.filter(name => !all.some(field => field.path === name))
   if (unknown.length) {
-    throw new CommandError(`${id} has no field ${unknown.join(', ')}; its fields are ${section.fields?.map(field => field.path).join(', ') || '(unknown)'}`)
+    throw new CommandError(`${id} has no field ${unknown.join(', ')}; its fields are ${all.map(field => field.path).join(', ') || '(unknown)'}`)
   }
-  const fields = names.map(name => section.fields!.find(field => field.path === name)!)
+  const fields = names.map(name => all.find(field => field.path === name)!)
   const web = fields.map(field => webFieldSnippet(field))
   const imports = [...new Set(web.flatMap(snippet => snippet.imports))]
   const lines: string[] = ['', style.bold(`Showing ${names.join(', ')}`), '']
@@ -75,10 +78,11 @@ async function explainSection(context: CommandContext, inv: Inventory, section: 
 
   if (section.fields) {
     const { fieldSummary } = await import('../../fields')
-    lines.push(block('', section.fields.flatMap(field => [
-      [`  ${field.path}`, fieldSummary(field)],
-      ...(field.fields ?? []).map(child => [`    ${child.path}`, fieldSummary(child)]),
-    ])))
+    const rows = (items: FieldDescription[], indent = '  '): string[][] => items.flatMap(field => [
+      [`${indent}${field.path}`, fieldSummary(field)],
+      ...rows(field.fields ?? [], indent + '  '),
+    ])
+    lines.push(block('', rows(section.fields)))
   } else if (section.schema.origin === 'none') {
     lines.push('', `  There is no built-in schema for "${section.id}". \`${context.run.bin('vitakit', `add section ${section.id}`)}\``, '  drafts one from its entries; or write', STARTER(section.id))
   }

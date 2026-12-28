@@ -125,6 +125,55 @@ paste instead.
 the PDF is the next step: `vitakit customize teaching --web --pdf --field evaluation`,
 see [customize](./customize.md).
 
+### Adding a field inside a group
+
+For example, to add a co-supervisor to a thesis, use a dot in the command:
+
+::: code-group
+
+```bash [pnpm]
+pnpm vitakit add field education thesis.coSupervisor --type link
+```
+
+```bash [npm]
+npx vitakit add field education thesis.coSupervisor --type link
+```
+
+:::
+
+In `content/education.yml`, add `coSupervisor` **under the existing `thesis:`**,
+level with `supervisor`. A `link` accepts a name alone or a name and a URL.
+
+```yaml
+  thesis:
+    title: Cutting down random trees
+    supervisor: A. Supervisor
+    coSupervisor: { name: Mira Linden, url: https://example.org/mira }
+```
+
+Now show the new field on the website and in the PDF:
+
+::: code-group
+
+```bash [pnpm]
+pnpm vitakit customize education --web --pdf --field thesis.coSupervisor
+```
+
+```bash [npm]
+npx vitakit customize education --web --pdf --field thesis.coSupervisor
+```
+
+:::
+
+The command above adds just the co-supervisor line. If you also want the
+website to show the thesis title and supervisor, use `--web --field thesis`
+instead for the website and `--pdf --field thesis.coSupervisor` separately
+for the PDF, which already shows the other details.
+
+Degrees without a thesis still work. Even with `--required`, only entries
+with a thesis need a co-supervisor. The group must already exist in the
+schema and cannot be a list. `vitakit explain education` lists the fields.
+
 ## add page
 
 ::: code-group

@@ -22,6 +22,11 @@ npx vitakit customize talks-public --web --use TalkList         # the same compo
 
 :::
 
+To show just one part of a group, use its dotted name, e.g.
+`--field thesis.coSupervisor`. Entries without that value get no extra line.
+See [adding a co-supervisor](./add.md#adding-a-field-inside-a-group) for the
+complete example.
+
 ## On the website
 
 A section is shown by a component. `--web` writes one of

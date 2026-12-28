@@ -119,6 +119,13 @@ export function describeSection(schema: z.ZodType): FieldDescription[] | undefin
     .map(([name, field]) => describeField(name, field))
 }
 
+/** Fields addressable on a single entry. Lists need a loop, not a dotted path. */
+export function selectableFields(fields: FieldDescription[] = []): FieldDescription[] {
+  return fields.flatMap(field => field.fields && !field.several
+    ? [field, ...selectableFields(field.fields)]
+    : [field])
+}
+
 /** One line for a field: `formatted text, optional`, `list of link`. */
 export function fieldSummary(field: FieldDescription): string {
   const type = field.type === 'choice' && field.choices
