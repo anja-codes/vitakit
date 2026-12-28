@@ -80,9 +80,17 @@ dark header; the layouts `classic` and `centered`. A project's
   rather than "content problems": they also list problems in vitakit's
   settings.
 
+### PDF designs and colours
+
+New CVs use **Folio**: a navy name, small-cap headings and a line aligned
+with the date column. Existing CVs keep **Plain** even if you skip migration.
+In a standard project `vitakit migrate` adds `\vitadesign{plain}` to
+`cv-tex/preamble.tex`; change `plain` to `folio` to try it. Both designs
+support [colour palettes](./pdf/styling.md#colours) independent of the website.
+
 ### Updating from 0.5
 
-Nothing changes by itself, and `migrate` has nothing to do: an existing
+On the website, nothing changes by itself: an existing
 project's `main.css` and `app/layouts/default.vue` are its own theme and
 layout, as if ejected, and win over vitakit's. To use vitakit's, replace the
 styles in `main.css` with the theme's import and move `default.vue` away;

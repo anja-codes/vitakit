@@ -140,7 +140,8 @@
     \ClassError{vitakit-cv}{Unknown design '#1'. Choose folio or plain}{Check the name in your preamble.}%
   \fi}
 \@onlypreamble\vitadesign
-\vitadesign{folio}
+%% Older projects have no design line. Only new scaffolds opt in to Folio.
+\vitadesign{plain}
 
 \newcommand{\vita@headertext}{%
   \noindent{\vita@nameformat\color{vitaprimary}\vita@name\par}%

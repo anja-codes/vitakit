@@ -12,13 +12,13 @@ a preamble works.
 
 ## Choosing a design
 
-**Folio** is the default: a navy name, small-cap section headings and a thin
+**New projects** use **Folio**: a navy name, small-cap section headings and a thin
 line whose darker part spans the date column.
 
 ![Folio: the name, contact details and first three academic appointments](./folio.webp)
 
 Prefer **Plain**, the original CV with bold headings and a simple black line?
-Put this in `cv-tex/preamble.tex` and rebuild the PDF:
+Change `folio` to `plain` in `cv-tex/preamble.tex` and rebuild the PDF:
 
 ```tex
 \vitadesign{plain}
@@ -26,8 +26,11 @@ Put this in `cv-tex/preamble.tex` and rebuild the PDF:
 
 ![Plain: the same CV with black headings and blue links](./plain.webp)
 
-Remove that line (or change `plain` to `folio`) to switch back. Nothing here
-changes your website. If you have an older copy of `cv-tex/vitakit-cv.cls`,
+**Existing projects** keep Plain even without a `\vitadesign` line. To try
+Folio, put `\vitadesign{folio}` before your styling commands, or change
+`plain` to `folio` if `vitakit migrate` has added the line for you.
+
+Nothing here changes your website. If you have an older copy of `cv-tex/vitakit-cv.cls`,
 it still takes precedence; the new commands need the new class.
 
 ## Colours

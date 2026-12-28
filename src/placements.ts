@@ -276,7 +276,7 @@ export function publicationPlacementProblems(
 }
 
 /** Remove a TeX comment: everything from an unescaped `%`. */
-function stripComment(line: string): string {
+export function stripComment(line: string): string {
   const match = /(^|[^\\])%/.exec(line)
   return match ? line.slice(0, match.index + match[1]!.length) : line
 }

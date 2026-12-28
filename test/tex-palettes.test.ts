@@ -24,11 +24,11 @@ ${preamble}
 }
 
 describe.skipIf(!hasCommand('pdflatex', ['--version']))('CV designs and colours', () => {
-  it('uses Folio by default and lets a palette or a single colour override the design', async () => {
+  it('keeps older documents plain and lets a palette or a single colour override the design', async () => {
     const output = await compile(String.raw`
 \newcommand{\showcolour}[1]{\convertcolorspec{named}{#1}{HTML}\result\typeout{#1=\result}}
-\showcolour{vitaheading}
-\vitadesign{plain}\showcolour{vitalink}
+\showcolour{vitalink}
+\vitadesign{folio}\showcolour{vitaheading}
 \vitapalette{tundra}\showcolour{vitaprimary}
 \vitapalette{monochrome}\showcolour{vitalink}
 \vitapalette{plain}\showcolour{vitarule}

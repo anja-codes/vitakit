@@ -80,6 +80,26 @@ it is.
 
 ## From vitakit 0.5
 
+### The PDF
+
+**Your CV keeps its original design**, even without running `migrate`. The
+class still uses Plain unless you choose otherwise. New projects choose
+[Folio](../pdf/styling.md#choosing-a-design) in `cv-tex/preamble.tex`.
+
+For documents that load the shared preamble as in the scaffold, `migrate`
+adds `\vitadesign{plain}` before your own styling, with examples of how to
+change the colours. To try Folio, change `plain` to `folio`, rebuild the PDF
+and check the page breaks. Change it back to undo.
+
+Already chosen a design or palette? The preamble stays as it is. With an
+unusual setup, leave it alone or put `\vitadesign{folio}` before your own
+styling if your document uses the new class. If you have your own
+`cv-tex/vitakit-cv.cls`, neither file is replaced. To get the new commands,
+[update your copy](./eject.md) with `vitakit eject vitakit-cv.cls --force`
+and compare it with the backup before reapplying your changes.
+
+### The website
+
 **What changed.** The website's design is a [theme](../website/styling.md#themes)
 that vitakit ships — `basic` or `tundra` — and its header, menu and footer a
 [layout](../website/styling.md#layouts) — `classic` or `centered`. The fonts and
@@ -87,7 +107,7 @@ the icons come with vitakit. The links in `content/profile.yml` can be
 [icons](../content/profile-and-pages.md#links), and `<VitaProfile />` shows who
 you are at the top of a page.
 
-**What `migrate` does.** Nothing: none of this changes your project by itself.
+**What `migrate` does.** No website changes are needed for themes or layouts.
 Your `app/assets/css/main.css` and `app/layouts/default.vue` were written into
 it by the creator and are yours; vitakit treats them as a theme and a layout of
 your own, as if [ejected](./eject.md), and they win over its. `vitakit status`
