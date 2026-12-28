@@ -15,7 +15,7 @@ import { importProjectModule } from '../issues'
 import { addPublicationList, publicationListYaml } from '../edit/yaml'
 import { renamePublicationsSettings } from '../edit/typescript'
 import { publicationsElements, type PublicationsElement } from '../edit/vue'
-import { findPdfPlacements } from '../placements'
+import { findPdfPlacements, stripComment } from '../placements'
 import { LISTS_FILE, LISTS_HEADER } from '../publication-lists'
 import type { Workspace } from './plan'
 
@@ -310,4 +310,63 @@ export async function migrateSectionComponents(root: string, ws: Workspace, note
       notes.after.push(`${file} casts entries to types of its own (as …). They still work, but its entries are typed by their schema now; the casts can go, and fields read as written, e.g. entry.<group>.<field>.`)
     }
   }
+}
+
+/** Before designs, the class looked like Plain. Name it in the shared preamble
+ * so trying Folio takes one edit. The class itself stays plain without this. */
+export async function migrateCvDesign(root: string, ws: Workspace, notes: MigrationNotes): Promise<void> {
+  const path = 'cv-tex/preamble.tex'
+  const source = await ws.read(path)
+  if (source === undefined) return
+  const code = (tex: string) => tex.split('\n').map(stripComment).join('\n')
+  const chosen = /\\vita(?:design|palette)\b/
+  const preamble = code(source)
+  if (chosen.test(preamble)) return
+
+  // A single edit affects every document sharing this file. Only accept the
+  // scaffold's lead-in: loading a design later could reset custom formatting.
+  let shared = false
+  let uncertain = /\\(?:(?:documentclass|input|include)\b|begin\s*\{document\})/.test(preamble)
+  for (const name of await readdir(join(root, 'cv-tex'))) {
+    if (!name.endsWith('.tex') || name === 'preamble.tex') continue
+    const tex = code((await ws.read(`cv-tex/${name}`)) ?? '')
+    if (!tex.includes('preamble')) continue
+    if (chosen.test(tex)) return
+    const input = /\\input\s*\{(?:\.\/)?preamble(?:\.tex)?\}/.exec(tex)
+    if (!input || !/\\begin\s*\{document\}/.test(tex.slice(input.index))) {
+      uncertain = true
+      continue
+    }
+    shared = true
+    const before = tex.slice(0, input.index).trim()
+    const setup = /^\\documentclass(?:\[[^\]]*\])?\{vitakit-cv\}/.exec(before)
+    if (!setup || !/^(?:\s*\\(?:vitadocument|addbibresource)\{[^{}]*\})*$/.test(before.slice(setup[0].length))) uncertain = true
+  }
+  if (!shared) return
+  if (ws.exists('cv-tex/vitakit-cv.cls')) {
+    const local = await ws.read('cv-tex/vitakit-cv.cls')
+    if (!local?.includes('\\vitadesign')) {
+      notes.before.push('Your own cv-tex/vitakit-cv.cls stays in use. For Folio and colour palettes, `vitakit eject vitakit-cv.cls --force` replaces it and keeps a backup. Compare the two and reapply your changes.')
+    }
+    return
+  }
+  if (uncertain) {
+    notes.before.push(`Left ${path} alone: a custom document may depend on it. The bundled class keeps the original design without a design line.`)
+    return
+  }
+
+  // Insert before any user commands, preserving comments, BOM and line endings.
+  const newline = source.includes('\r\n') ? '\r\n' : '\n'
+  const header = /^\uFEFF?(?:(?:%[^\n]*\n)+\r?\n)?/.exec(source)![0]
+  const block = [
+    '% Keep the original CV design. To try Folio, change plain to folio and rebuild the PDF.',
+    '\\vitadesign{plain}',
+    '',
+    '% Optional: change the colours after choosing the design.',
+    '% \\vitapalette{tundra}                 % basic, tundra, monochrome or plain',
+    '% \\definecolor{vitalink}{HTML}{763671} % override just the links',
+    '',
+  ].join(newline) + newline
+  await ws.edit(path, header + block + source.slice(header.length), 'keeps the original CV design and shows how to change it')
+  notes.after.push(`To try Folio, change plain to folio in ${path} and rebuild the PDF.`)
 }

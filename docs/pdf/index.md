@@ -21,6 +21,8 @@ npm run pdf -- cv              # one document
 
 More about building — without a TeX installation, in CI: [building](./building.md).
 
+For the [design and colours](./styling.md#choosing-a-design), edit `cv-tex/preamble.tex`.
+
 ## Two files per document
 
 | | |

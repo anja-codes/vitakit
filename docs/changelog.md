@@ -80,17 +80,41 @@ dark header; the layouts `classic` and `centered`. A project's
   rather than "content problems": they also list problems in vitakit's
   settings.
 
+### PDF designs and colours
+
+New CVs use **Folio**: the name in the theme's colour, small-cap headings and
+a line aligned with the date column. Existing CVs keep **Plain** even if you
+skip migration. In a standard project `vitakit migrate` adds
+`\vitadesign{plain}` to `cv-tex/preamble.tex`; change `plain` to `folio` to
+try it. See [designs](./pdf/styling.md#choosing-a-design).
+
+- **Colours.** `\vitapalette` sets them all: `basic` and `tundra` have the
+  colours of the website's themes of the same name, `monochrome` is for
+  printing without colour, `plain` is Plain's. A new project's PDF starts with
+  the palette of its theme, also with `--theme tundra`, and `vitakit theme use`
+  switches the palette along with the theme while they match. One colour at a
+  time: `\definecolor{vitalink}{HTML}{175A91}`. See
+  [colours](./pdf/styling.md#colours).
+- **An older ejected class.** Where a document or the preamble uses
+  `\vitadesign` or `\vitapalette` and `cv-tex/vitakit-cv.cls` predates them,
+  the build stops with the line and how to update the class, instead of
+  LaTeX's `Undefined control sequence`.
+
 ### Updating from 0.5
 
-Nothing changes by itself, and `migrate` has nothing to do: an existing
+On the website, nothing changes by itself: an existing
 project's `main.css` and `app/layouts/default.vue` are its own theme and
 layout, as if ejected, and win over vitakit's. To use vitakit's, replace the
 styles in `main.css` with the theme's import and move `default.vue` away;
 step by step, also for the links and the profile:
 [Updating vitakit](./cli/migrating.md#from-vitakit-05).
 
+In the PDF, `migrate` names the design your CV keeps, Plain, so that trying
+Folio is one edit:
+
 ```bash
 pnpm add @anja.codes/vitakit@latest
+pnpm vitakit migrate           # \vitadesign{plain} in cv-tex/preamble.tex
 pnpm vitakit status            # your own theme and layout, as before
 pnpm vitakit theme             # vitakit's, once you want them
 ```
@@ -99,6 +123,8 @@ pnpm vitakit theme             # vitakit's, once you want them
 
 - The menu for small screens gives focus back to its button when it closes;
   it stayed on the page behind instead.
+- PDF: a name long enough to wrap onto a second line in the header has the
+  line spacing of its size; the two lines were squeezed together.
 
 ## 0.5.0 — 2026-11-15
 

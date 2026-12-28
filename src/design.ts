@@ -159,6 +159,29 @@ export async function layoutChoices(): Promise<Choice[]> {
     ({ name, description: ownDescription(await readFile(join(dir, `${name}.vue`), 'utf8'), name) })))
 }
 
+/** The preamble PDF documents share, where `\vitapalette{<name>}` chooses their colours. */
+export const PREAMBLE = 'cv-tex/preamble.tex'
+
+/** The `\vitapalette{…}` of a preamble, outside comments, in order: the name and where it is. */
+export function pdfPalettes(source: string): { name: string, start: number, end: number }[] {
+  // Blank out comments, keeping offsets: everything from an unescaped `%`.
+  const code = source.replace(/(^|[^\\])(%.*)/gm, (_match, before: string, comment: string) => before + ' '.repeat(comment.length))
+  return [...code.matchAll(/\\vitapalette\s*\{([\w-]+)\}/g)].map((match) => {
+    const start = match.index + match[0].lastIndexOf('{') + 1
+    return { name: match[1]!, start, end: start + match[1]!.length }
+  })
+}
+
+/**
+ * The preamble choosing the palette `name` instead of `from`: only where it
+ * has one `\vitapalette`, naming `from`, so the PDF followed the site's theme.
+ */
+export function choosingPalette(preamble: string, from: string, name: string): string | undefined {
+  const palettes = pdfPalettes(preamble)
+  if (palettes.length !== 1 || palettes[0]!.name !== from) return undefined
+  return `${preamble.slice(0, palettes[0]!.start)}${name}${preamble.slice(palettes[0]!.end)}`
+}
+
 /** `main.css` importing the packaged theme `name` where it imports `from` (a packaged theme or `./theme.css`). */
 export function importingTheme(stylesheet: string, from: string, name: string): string | undefined {
   const imported = cssImports(stylesheet).find(({ specifier }) => specifier === from)

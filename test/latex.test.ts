@@ -112,7 +112,7 @@ describe.skipIf(!hasCommand('latexmk') || !hasCommand('pdftotext'))('latexmk', {
 
   it('places the portrait beside the header when the document asks for it', async () => {
     const root = await scaffolded({
-      'content/profile.yml': 'name: Jane Doe\ntitle: Postdoc\navatar: /img/jane_doe.png\n',
+      'content/profile.yml': `${CONTENT['content/profile.yml']}avatar: /img/jane_doe.png\n`,
       'cv-tex/cv.yml': 'portrait: true\n',
     })
     // A 1×1 PNG.
@@ -121,7 +121,8 @@ describe.skipIf(!hasCommand('latexmk') || !hasCommand('pdftotext'))('latexmk', {
     const [pdf] = await buildCv({ rootDir: root })
     expect(pdfText(pdf!)).toContain('Jane Doe Postdoc')
     const images = execFileSync('pdfimages', ['-list', pdf!], { encoding: 'utf8' }).trim().split('\n').slice(2)
-    expect(images).toHaveLength(1)
+    // pdfimages also lists the PNG's alpha channel as a separate smask.
+    expect(images.filter(row => row.trim().split(/\s+/)[2] === 'image')).toHaveLength(1)
   })
 
   it('builds a document named like a section without the generated section shadowing it', async () => {

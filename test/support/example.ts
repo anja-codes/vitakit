@@ -15,11 +15,12 @@ import { PACKAGE_ENTRY, ROOT } from './project'
 const EXAMPLE = join(ROOT, 'examples/scaffolded')
 /**
  * Files a preview switches in the example (`vitakit theme use tundra --layout
- * centered`), taken from the template instead: a test sees the project as
- * `create` writes it, whatever the example shows at the moment.
- * `pnpm example:check` still says when the example differs from the template.
+ * centered`, which also changes the PDF's palette), taken from the template
+ * instead: a test sees the project as `create` writes it, whatever the example
+ * shows at the moment. `pnpm example:check` still says when the example
+ * differs from the template.
  */
-const FROM_TEMPLATE = ['app/assets/css/main.css', 'nuxt.config.ts']
+const FROM_TEMPLATE = ['app/assets/css/main.css', 'cv-tex/preamble.tex', 'nuxt.config.ts']
 const BUILT = /[/\\](node_modules|\.nuxt|\.output|generated)([/\\]|$)/
 
 /** A new file's contents, a change to an existing one, or `null` to delete it. */

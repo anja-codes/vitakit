@@ -2,6 +2,14 @@
 % vitakit-cv.cls, so redefining them changes the design without touching
 % anything vitakit produces.
 
+% Change folio to plain for the original design, then rebuild the PDF.
+\vitadesign{folio}
+
+% The colours: basic, tundra, monochrome or plain. Those named after a website
+% theme have its colours, and `vitakit theme use` changes this line with it.
+\vitapalette{basic}
+% \definecolor{vitalink}{HTML}{763671} % override just the links
+
 % Headings are written where a section is included, \vitasection[Talks]{talks}.
 % For one wording shared by every document that includes this preamble:
 %   \vitasectiontitle{talks}{Selected talks}
