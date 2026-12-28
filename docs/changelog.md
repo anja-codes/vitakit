@@ -8,12 +8,116 @@ notes are on [GitHub](https://github.com/anja-codes/vitakit/releases).
 
 ## Unreleased
 
+### Themes and layouts
+
+The website's design is a **theme** vitakit ships, and its header, menu and
+footer a **layout**; any theme works with any layout, and vitakit's
+improvements to either reach a project with an update. Two of each to start
+with: the themes `basic`, quiet and readable, and `tundra`, icy blues on a
+dark header; the layouts `classic` and `centered`. A project's
+`app/assets/css/main.css` imports its theme and changes it below that import;
+`vitakit theme use` switches either. See [styling](./website/styling.md).
+
+- **Themes.** `basic`: Inter in dark grey on white, with blue links.
+  `tundra`: a dark header, the profile on a band of ice across the window,
+  the name and headings in Fjord One, text in Source Sans 3, mulberry links
+  and a steel bar under headings. Each is
+  `@import "@anja.codes/vitakit/themes/<name>.css";`.
+- **Tokens.** A theme's colours, fonts and widths are tokens that the layouts
+  and pages use instead of fixed values, so changing one below the import
+  changes every place that uses it: `ink`, `muted`, `subtle` and `faint` for
+  text, `paper` for backgrounds, `pale` for borders, `header` and `header-ink`
+  for the bar at the top, `--font-display` for the name (in `tundra`, the
+  headings too), and `--container-content` and `--container-wide` for
+  widths. See [tokens](./website/styling.md#tokens).
+- **Layouts.** `classic`: the name and the menu in the header, your links in
+  the footer. `centered`: the name in the middle of the header between the
+  menu and your links, the profile centred with the portrait beside a large
+  name, and a centred footer; its header is as wide as `--container-wide`,
+  the page below as in `classic`. Chosen with `vitakit: { layout: 'classic' }`
+  in `nuxt.config.ts`. See [layouts](./website/styling.md#layouts).
+- **`vitakit theme`** lists the themes and layouts and marks the ones the site
+  uses; `vitakit theme use tundra` and `vitakit theme use --layout centered`
+  switch, showing the change first. The creator takes `--theme` and
+  `--layout`, and asks for both. See [theme](./cli/theme.md).
+- **Taking one over.** `vitakit eject theme` copies the theme to
+  `app/assets/css/theme.css`, and `vitakit eject layout` the layout to
+  `app/layouts/default.vue`, to change them wholesale; an
+  `app/layouts/default.vue` of your own always wins. `vitakit status` names
+  the theme and layout in use, and `vitakit validate` one that does not exist.
+  While developing, a layout that does not exist is listed in the problem
+  banner and the site keeps `classic` meanwhile; a build fails on it.
+
+### Links, profile and fonts
+
+- **Links as icons.** The links in `content/profile.yml` are icons on the
+  website, in the layout's header or footer. vitakit recognizes ORCID, Google
+  Scholar, arXiv, GitHub, LinkedIn and more by their address; `icon:` names
+  one for any other, e.g. `icon: mastodon`, or an SVG of your own in
+  `public/`. A link no longer needs a label, and `visibility: cv` or
+  `private` keeps it off the website, as for entries. The PDF shows links as
+  before. See [links](./content/profile-and-pages.md#links).
+- **New components.** `VitaProfile`: portrait, name, position, affiliation
+  and email, which new projects' home page uses. `VitaSocials`: the links as
+  icons. `VitaIcon`: one icon. See [components](./website/components.md).
+- **Nothing is fetched.** The themes' fonts — Inter, Source Sans 3 and Fjord
+  One, every weight a family has — and the icons are part of vitakit: neither
+  a visitor's browser nor the build fetches them from a font or icon service.
+  vitakit brings `@nuxt/icon` and sets it up for that. See
+  [fonts](./website/styling.md#fonts).
+
+### What may look different
+
+- `basic`, the design of new projects: headings use Inter's own weights
+  instead of a bold the browser made up, and the site's name and the menu in
+  the header are not underlined, as the layout always meant them to be; a
+  theme's rules for elements are now in Tailwind's base layer, so classes on
+  an element win over them.
+- The `classic` layout's menu shows the current page in bold, in the header
+  as already in the menu for small screens. Every button shows the pointer
+  cursor; Tailwind 4 leaves the arrow on buttons.
+- The problem banner while developing, and the terminal, say "problems"
+  rather than "content problems": they also list problems in vitakit's
+  settings.
+
+### Updating from 0.5
+
+Nothing changes by itself, and `migrate` has nothing to do: an existing
+project's `main.css` and `app/layouts/default.vue` are its own theme and
+layout, as if ejected, and win over vitakit's. To use vitakit's, replace the
+styles in `main.css` with the theme's import and move `default.vue` away;
+step by step, also for the links and the profile:
+[Updating vitakit](./cli/migrating.md#from-vitakit-05).
+
+```bash
+pnpm add @anja.codes/vitakit@latest
+pnpm vitakit status            # your own theme and layout, as before
+pnpm vitakit theme             # vitakit's, once you want them
+```
+
+### Fixes
+
+- The menu for small screens gives focus back to its button when it closes;
+  it stayed on the page behind instead.
+
+## 0.5.0 — 2026-11-15
+
 - A PDF can show a portrait beside its header: `portrait: true` in
   `cv-tex/<document>.yml` uses `avatar` from `content/profile.yml`, and a path
   such as `portrait: /img/print.jpg` uses another image. Off by default, so
   existing documents do not change. See [portrait](./pdf/index.md#portrait).
   A class ejected before this version needs `vitakit eject vitakit-cv.cls --force`
   first; the build says so.
+- `create-vitakit`: new projects get a menu for small screens. Below the `lg`
+  breakpoint, the links in the header become a button that opens the menu
+  from the side. It closes on Escape, on a click beside it and after
+  navigating, and keeps focus inside while it is open. Existing projects keep
+  their `app/layouts/default.vue`; to get the menu, copy
+  [the new layout](https://github.com/anja-codes/vitakit/blob/main/create/template/app/layouts/default.vue)
+  into the project.
+- `create-vitakit`: the footer of new projects links to
+  [vitakit.anja.codes](https://vitakit.anja.codes/) instead of the GitHub
+  repository.
 
 ## 0.4.0 — 2026-10-28
 

@@ -15,10 +15,14 @@ pnpm check          # what CI runs
 `npm create @anja.codes/vitakit my-site` works too: the project is then written
 for npm, with `npm run …` in its scripts, workflows and instructions.
 
-It asks for your name, position, affiliation, email and a deployment target
-(GitHub Pages, Cloudflare Workers or Pages, GitLab Pages, Codeberg Pages,
+It asks for your name, position, affiliation, email, a theme and a deployment
+target (GitHub Pages, Cloudflare Workers or Pages, GitLab Pages, Codeberg Pages,
 existing web space via SSH/rsync, or decide later), copies the template and
 substitutes those few values.
+
+`--theme <name>` and `--layout <name>` choose how the site looks and where
+things are without asking; `vitakit theme use` changes both later. The themes
+and layouts there are: https://vitakit.anja.codes/website/styling#themes
 
 Choose `?` at the deployment prompt for a compact comparison of URLs,
 requirements and CI. Numbered setup steps follow your selection.

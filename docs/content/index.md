@@ -33,7 +33,7 @@ Every file is validated before it is used. A typo is an error naming the file,
 the entry and the field, not a silently missing line on your site:
 
 ```
-[vitakit] 1 content problem(s):
+[vitakit] 1 problem(s):
   content/talks.yml: invalid
     - 0: Unrecognized key: "titel"
 ```

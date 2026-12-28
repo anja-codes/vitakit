@@ -2,6 +2,7 @@
  * Reads `content/`, validates it, renders it, and returns everything the app
  * needs as one typed object.
  */
+import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import matter from 'gray-matter'
@@ -14,6 +15,7 @@ import type { PublicationsSchema } from './publications'
 import { findSectionFiles, loadSection, resolveSectionSchema } from './sections'
 import { page as pageSchema, profile as profileSchema } from './schemas'
 import { fail, formatZodIssues, Issues, messageOf, whereOf } from './issues'
+import { atMost } from './shared/visibility'
 import type { Entry, Page, Profile, PublicationList, VitakitContent, Visibility } from './shared/types'
 
 export interface LoadContentOptions {
@@ -46,6 +48,7 @@ async function loadProfile(
   baseURL: string,
   renderer: Renderer,
   target: 'website' | 'pdf',
+  maxVisibility: Visibility,
 ): Promise<Profile> {
   const data = await loadYaml(join(contentDir, 'profile.yml'), 'content/profile.yml')
   const parsed = profileSchema.safeParse(data)
@@ -55,10 +58,22 @@ async function loadProfile(
   // that Markdown asset paths get -- otherwise the portrait 404s on a project
   // site served from a subdirectory.
   const prefix = baseURL.replace(/\/$/, '')
-  const { avatar, nav, footer, ...rest } = parsed.data
+  const { avatar, nav, footer, links, ...rest } = parsed.data
+
+  // An icon of the project's own is an SVG below public/, served with the
+  // site; one that is missing would be an empty space beside the link.
+  for (const [index, link] of links.entries()) {
+    if ('src' in link.icon && !existsSync(join(contentDir, '..', 'public', link.icon.src))) {
+      fail('content/profile.yml', `links.${index}.icon: there is no public${link.icon.src}`)
+    }
+  }
+
   // Links may be paths on the site; see `site-paths.ts`.
   return resolveSitePaths({
     ...rest,
+    links: links
+      .filter(link => atMost(link.visibility, maxVisibility))
+      .map(link => 'src' in link.icon ? { ...link, icon: { src: prefixRootRelative(link.icon.src, prefix) } } : link),
     ...(avatar ? { avatar: prefixRootRelative(avatar, prefix) } : {}),
     nav: nav.map(item => ({ label: item.label, url: item.to })),
     footerHtml: footer ? renderer.inline(footer) : '',
@@ -185,7 +200,7 @@ export async function loadContent(rootDir: string, options: LoadContentOptions =
   const target = options.target ?? 'website'
 
   // First: for the PDF, links to paths on the site depend on `profile.url`.
-  const profile = await issues.attempt('content/profile.yml', () => loadProfile(contentDir, baseURL, renderer, target), FALLBACK_PROFILE)
+  const profile = await issues.attempt('content/profile.yml', () => loadProfile(contentDir, baseURL, renderer, target, maxVisibility), FALLBACK_PROFILE)
   const resolvePath = sitePathResolver(target, baseURL, profile.url)
 
   const [pages, sections, publications] = await Promise.all([

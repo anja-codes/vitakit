@@ -3,7 +3,7 @@ import { table } from '../io'
 
 export const eject: CommandSpec = {
   name: 'eject',
-  summary: 'take over a shared vitakit file: a component, the citation style, the LaTeX class',
+  summary: 'take over vitakit\'s theme, layout, a component, the citation style or the LaTeX class',
   positionals: [{ name: 'asset' }],
   options: {
     'list': { type: 'boolean', description: 'show what can be ejected, and what each one affects' },
@@ -18,12 +18,15 @@ project, where it then wins. It is yours from then on: later improvements to it
 in vitakit will not reach you, so eject deliberately.
 
   ${run.bin('vitakit', 'eject --list')}
+  ${run.bin('vitakit', 'eject theme')}               the website's design: tokens and styles
+  ${run.bin('vitakit', 'eject layout')}              header, menu and footer of every page
   ${run.bin('vitakit', 'eject VitaPublication')}     how one reference looks on the website
   ${run.bin('vitakit', 'eject publications.csl')}    the website's citation style
   ${run.bin('vitakit', 'eject vitakit-cv.cls')}      the LaTeX document class of every PDF
 
-To change one section, prefer \`${run.bin('vitakit', 'customize <section>')}\`; CSS and
-cv-tex/preamble.tex cover most styling without taking anything over.`,
+To change one section, prefer \`${run.bin('vitakit', 'customize <section>')}\`; CSS below the
+theme's import in app/assets/css/main.css, and cv-tex/preamble.tex, cover most
+styling without taking anything over.`,
 
   async run({ io, style, run, root }, { positionals, values }) {
     const { ejectableAssets } = await import('../eject')

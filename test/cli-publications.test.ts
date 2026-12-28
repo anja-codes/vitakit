@@ -188,15 +188,17 @@ describe('migrate', () => {
   })
 
   it('points out a stylesheet without the rules for a list\'s title, and leaves it as it is', async () => {
-    const withoutTitle = (source: string) => source.replace(/^\.vita-publications__title[^{]*\{[^}]*\}\n/gm, '')
-    const root = await project({ 'app/assets/css/main.css': withoutTitle })
+    // A stylesheet of its own, as projects had before the theme was packaged.
+    const theme = await readFile(join(ROOT, 'src/themes/basic.css'), 'utf8')
+    const withoutTitle = theme.replace(/^\.vita-publications__title[^{]*\{[^}]*\}\n/gm, '')
+    const root = await project({ 'app/assets/css/main.css': `@import "tailwindcss";\n${withoutTitle}` })
     const css = await read(root, 'app/assets/css/main.css')
     expect(css).toContain('.vita-publications__heading')
     expect(css).not.toContain('.vita-publications__title')
 
     const result = await cli(['migrate', '--yes'], { cwd: root })
     expect(result.code, result.err).toBe(0)
-    expect(result.out).toContain(`By hand: app/assets/css/main.css styles the groups of a publication list but not its title, <VitaPublications title>. New projects have, after .vita-publications__heading:\n${PUBLICATIONS_TITLE_CSS}`)
+    expect(result.out).toContain(`By hand: app/assets/css/main.css styles the groups of a publication list but not its title, <VitaPublications title>. vitakit's theme has, after .vita-publications__heading:\n${PUBLICATIONS_TITLE_CSS}`)
     expect(await read(root, 'app/assets/css/main.css')).toBe(css)
   })
 
@@ -231,8 +233,8 @@ describe('migrate', () => {
     expect((await cli(['migrate', '--yes'], { cwd: root })).out).toContain('Nothing to write.')
   })
 
-  it('suggests the rules the scaffold has', async () => {
-    const scaffold = await readFile(join(ROOT, 'create/template/app/assets/css/main.css'), 'utf8')
-    for (const rule of PUBLICATIONS_TITLE_CSS.split(/\n(?=\.)/)) expect(scaffold).toContain(rule)
+  it('suggests the rules vitakit\'s theme has', async () => {
+    const theme = await readFile(join(ROOT, 'src/themes/basic.css'), 'utf8')
+    for (const rule of PUBLICATIONS_TITLE_CSS.split(/\n(?=\.)/)) expect(theme).toContain(rule)
   })
 })

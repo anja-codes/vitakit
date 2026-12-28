@@ -22,7 +22,7 @@ useHead({
 <template>
   <article>
     <h1 class="text-3xl font-semibold" v-html="page!.titleHtml" />
-    <p v-if="page!.description" class="mt-2 text-neutral-600">
+    <p v-if="page!.description" class="mt-2 text-muted">
       {{ page!.description }}
     </p>
     <VitaMarkdown class="mt-6" :html="page!.bodyHtml" />

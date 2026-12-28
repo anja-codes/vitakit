@@ -118,7 +118,7 @@ export const dateRange = z.union([
 })
 
 /** What a URL looks like as link text: no scheme, no trailing slash. */
-function urlLabel(value: string | SitePathMarker): string {
+export function urlLabel(value: string | SitePathMarker): string {
   return typeof value === 'string' ? value.replace(/^(?:https?:\/\/|mailto:)/, '').replace(/\/$/, '') : value[PATH_KEY]
 }
 

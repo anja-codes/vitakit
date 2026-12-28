@@ -18,6 +18,7 @@ import { discoverSections } from '../sections'
 import { bundledTexDir, emitDocument, SITE_PATH_HELP } from './emit'
 import { escapeTex, escapeUrl } from './escape'
 import { isSitePath } from '../site-paths'
+import { atMost } from '../shared/visibility'
 import type { VitakitContent } from '../shared/types'
 
 /** The document class, resolved from `cv-tex/` when ejected. */
@@ -98,7 +99,10 @@ function profilePreamble(content: VitakitContent, document: DocumentSource, list
   const tagline = [profile.title && escapeTex(profile.title), affiliation].filter(Boolean).join(', ')
   const contact = [
     profile.email && `\\href{mailto:${escapeUrl(profile.email)}}{${escapeTex(profile.email)}}`,
-    ...profile.links.map(link => `\\href{${href(link.url)}}{${escapeTex(link.label)}}`),
+    // Like entries: a document shows the links its visibility allows.
+    ...profile.links
+      .filter(link => atMost(link.visibility, document.options.visibility))
+      .map(link => `\\href{${href(link.url)}}{${escapeTex(link.label)}}`),
   ].filter(Boolean).join(' \\quad ')
 
   return [

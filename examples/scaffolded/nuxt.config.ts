@@ -11,6 +11,15 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/fonts', '@anja.codes/vitakit/nuxt'],
 
+  vitakit: {
+    // Header, menu and footer of every page; the layouts there are:
+    // https://vitakit.anja.codes/website/styling#layouts
+    // Saving this file restarts the dev server by itself. An
+    // app/layouts/default.vue of your own wins over it; `vitakit eject
+    // layout` writes this one there.
+    layout: 'classic',
+  },
+
   // Formulas are rendered at build time; vitakit adds the matching KaTeX
   // stylesheet itself, so no KaTeX is installed here.
   css: ['~/assets/css/main.css'],

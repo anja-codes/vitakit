@@ -78,6 +78,74 @@ npx vitakit validate
 file and line. Running `migrate` again is harmless: what is up to date stays as
 it is.
 
+## From vitakit 0.5
+
+**What changed.** The website's design is a [theme](../website/styling.md#themes)
+that vitakit ships — `basic` or `tundra` — and its header, menu and footer a
+[layout](../website/styling.md#layouts) — `classic` or `centered`. The fonts and
+the icons come with vitakit. The links in `content/profile.yml` can be
+[icons](../content/profile-and-pages.md#links), and `<VitaProfile />` shows who
+you are at the top of a page.
+
+**What `migrate` does.** Nothing: none of this changes your project by itself.
+Your `app/assets/css/main.css` and `app/layouts/default.vue` were written into
+it by the creator and are yours; vitakit treats them as a theme and a layout of
+your own, as if [ejected](./eject.md), and they win over its. `vitakit status`
+names them: `Theme  your own, in app/assets/css/main.css`.
+
+**If you want vitakit's**, one step at a time:
+
+- **The theme.** Replace the styles in `main.css` with its import, and keep the
+  rules you changed below it, where they win over the theme:
+
+  ```css
+  @import "tailwindcss";
+  @import "@anja.codes/vitakit/themes/basic.css";
+
+  /* your changes, e.g. */
+  @theme {
+    --color-primary: oklch(50% 0.15 30);
+  }
+  ```
+
+  [Styling](../website/styling.md#tokens) lists the tokens a theme defines;
+  `vitakit theme use tundra` changes the import later.
+
+- **The layout.** Move `app/layouts/default.vue` out of `app/layouts/` — keep it
+  until you no longer need it — and choose one:
+
+  ::: code-group
+
+  ```bash [pnpm]
+  pnpm vitakit theme use --layout centered
+  ```
+
+  ```bash [npm]
+  npx vitakit theme use --layout centered
+  ```
+
+  :::
+
+  Without that line, the site uses `classic`. Both show your links as icons.
+  To keep a layout of your own and show the icons in it, add `<VitaSocials />`
+  where they should be.
+
+- **The links.** `{ label, url }` keeps working, and the PDF shows each link as
+  before. A label is now optional: `- https://orcid.org/…` gets the ORCID icon
+  on the website and shows the address in the PDF. `visibility: cv` keeps a
+  link off the website, as for entries.
+
+- **The profile.** The header of the scaffold's home page, written into your
+  `app/pages/index.vue`, can become one line, `<VitaProfile />`. Your markup,
+  `<VitaLinks>` included, keeps working as it is.
+
+**What may look different.** Only what you switch, plus two details everywhere:
+the problem banner while developing says "problems" rather than "content
+problems", and every button shows the pointer cursor. vitakit now brings
+`@nuxt/icon`, which registers an `<Icon>` component: a component of your own of
+that name wins over it. If your project uses `@nuxt/icon` itself, list it after
+`@anja.codes/vitakit/nuxt` in `modules` (see [icons](../website/components.md#icons)).
+
 ## From vitakit 0.3
 
 **What changed.** An entry's fields are [typed by its section's
