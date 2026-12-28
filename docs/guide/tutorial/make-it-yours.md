@@ -26,8 +26,6 @@ nav:
   - { label: Research, to: /research/ }
   - { label: Publications, to: /publications/ }
   - { label: CV, to: /cv/ }
-
-footer: Built with [vitakit](https://vitakit.anja.codes/).
 ```
 
 A few things worth knowing:

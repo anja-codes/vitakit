@@ -114,11 +114,30 @@ the icons come with vitakit. The links in `content/profile.yml` can be
 [icons](../content/profile-and-pages.md#links), and `<VitaProfile />` shows who
 you are at the top of a page.
 
-**What `migrate` does.** No website changes are needed for themes or layouts.
-Your `app/assets/css/main.css` and `app/layouts/default.vue` were written into
-it by the creator and are yours; vitakit treats them as a theme and a layout of
-your own, as if [ejected](./eject.md), and they win over its. `vitakit status`
-names them: `Theme  your own, in app/assets/css/main.css`.
+**Footer and credit.** Upgrading alone does not add the fox or “Built with
+vitakit”. If `content/profile.yml` has no `credit` setting, `migrate` proposes
+`credit: true`. It keeps your own `footer` text, replacing only the old starter
+credit. For example:
+
+```diff
+- footer: Built with [vitakit](https://vitakit.anja.codes/).
++ credit: true
+```
+
+To opt out, put `credit: false` in `content/profile.yml` before or after
+migration. `migrate` leaves an explicit setting alone. If you still have the
+old credit as ordinary text in `footer`, remove that text separately.
+
+For the old starter layout, `migrate` adds `<VitaCredit />` alongside your
+optional footer and adds its styles to the project's own `main.css`. If it
+cannot safely edit the profile or layout, it leaves them alone and explains
+what to do by hand.
+
+Nothing else changes by itself. Your `app/assets/css/main.css` and
+`app/layouts/default.vue` were written into your project by the creator and
+are yours; vitakit treats them as a theme and a layout of your own, as if
+[ejected](./eject.md), and they win over its. `vitakit status` names them:
+`Theme  your own, in app/assets/css/main.css`.
 
 **If you want vitakit's**, one step at a time:
 
@@ -153,7 +172,8 @@ names them: `Theme  your own, in app/assets/css/main.css`.
 
   :::
 
-  Without that line, the site uses `classic`. Both show your links as icons.
+  Without that line, the site uses `classic`. Both show your links as icons,
+  and vitakit's credit in the footer.
   To keep a layout of your own and show the icons in it, add `<VitaSocials />`
   where they should be.
 

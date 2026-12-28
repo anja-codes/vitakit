@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { diff } from '../src/cli/plan'
+import { CREDIT_CSS } from '../src/cli/migrations'
 import { cli } from './support/cli'
 import { emptyDirectory, exampleProject as project, readProjectFile as read } from './support/example'
 
@@ -496,5 +497,109 @@ describe('theme', () => {
     const result = await cli(['theme', 'use', '--layout', 'classic', '--yes'], { cwd: root })
     expect(result.out).toContain("? nuxt.config.ts   cannot be changed safely (vitakit.layout is not written as a string); in defineNuxtConfig({ ... }), set:\n    vitakit: { layout: 'classic' },")
     expect(await read(root, 'nuxt.config.ts')).toBe(before)
+  })
+})
+
+describe('migrate: vitakit\'s credit', () => {
+  const NEW_SETTING = '# Show the fox and “Built with vitakit”. Set to false to hide it.\ncredit: true'
+  const OLD_COMMENT = '# Inline Markdown, shown quietly at the bottom of every page.'
+  const withFooter = (footer: string) => `name: Jane Doe\n${OLD_COMMENT}\nfooter: ${footer}\n`
+
+  it('updates the old footer and preserves the Plain CV in the same migration', async () => {
+    const root = await project({
+      'content/profile.yml': withFooter('Built with [vitakit](https://vitakit.anja.codes/).'),
+      'cv-tex/preamble.tex': '% My preamble\n',
+    })
+    const result = await cli(['migrate', '--yes'], { cwd: root })
+    expect(result.code, result.err).toBe(0)
+    expect(await read(root, 'content/profile.yml')).toContain(NEW_SETTING)
+    expect(await read(root, 'cv-tex/preamble.tex')).toContain('\\vitadesign{plain}')
+    expect((await cli(['migrate', '--yes'], { cwd: root })).out).toContain('Nothing to write.')
+  })
+
+  it.each([
+    ['since 0.5', 'Built with [vitakit](https://vitakit.anja.codes/).'],
+    ['before', 'Built with [vitakit](https://github.com/anja-codes/vitakit).'],
+    ['folded', '>-\n  Built with [vitakit](https://vitakit.anja.codes/).'],
+  ])('replaces the credit create wrote %s with the layouts\' own, and changes nothing the second time', async (_when, footer) => {
+    const root = await project({ 'content/profile.yml': withFooter(footer) })
+    const config = await read(root, 'nuxt.config.ts')
+    expect(await read(root, 'content/profile.yml')).toContain(`footer: ${footer}`)
+    const result = await cli(['migrate', '--yes'], { cwd: root })
+    expect(result.code, result.err).toBe(0)
+    expect(result.out).toContain('credit: false')
+    const profile = await read(root, 'content/profile.yml')
+    expect(profile).toBe(`name: Jane Doe\n${NEW_SETTING}\n`)
+    expect(profile).not.toContain(OLD_COMMENT)
+    expect(profile).not.toMatch(/^footer:/m)
+    expect(await read(root, 'nuxt.config.ts')).toBe(config)
+    expect((await cli(['migrate', '--yes'], { cwd: root })).out).toContain('Nothing to write.')
+  })
+
+  /** The layout and stylesheet create wrote before vitakit shipped them (0.2 to 0.5), in short. */
+  const OLD_LAYOUT = '<template>\n  <main><slot /></main>\n  <footer>\n    <p>&copy; {{ profile.name }}</p>\n          <VitaMarkdown class="ml-auto text-xs text-neutral-400" :html="profile.footerHtml" />\n  </footer>\n</template>\n'
+  const OLD_STYLES = '@import "tailwindcss";\n\n.vita-entry {\n  @apply py-2;\n}\n'
+
+  it('puts the credit where the layout create wrote showed the footer, with its rules in a stylesheet of the project\'s own', async () => {
+    const root = await project({
+      'content/profile.yml': withFooter('Built with [vitakit](https://vitakit.anja.codes/).'),
+      'app/layouts/default.vue': OLD_LAYOUT,
+      'app/assets/css/main.css': OLD_STYLES,
+    })
+    const result = await cli(['migrate', '--yes'], { cwd: root })
+    expect(result.code, result.err).toBe(0)
+    expect(await read(root, 'app/layouts/default.vue')).toBe(OLD_LAYOUT.replace(
+      '<VitaMarkdown class="ml-auto text-xs text-neutral-400" :html="profile.footerHtml" />',
+      '<VitaMarkdown v-if="profile.footerHtml" class="ml-auto text-xs text-neutral-400" :html="profile.footerHtml" />\n          <VitaCredit class="ml-auto text-xs text-neutral-400" />',
+    ))
+    expect(await read(root, 'app/assets/css/main.css')).toBe(`${OLD_STYLES}\n/* vitakit's credit in the footer: the fox leaping back over "vitakit"; added\n   by \`vitakit migrate\`, as vitakit's themes have it. */\n${CREDIT_CSS}\n`)
+    expect(await read(root, 'content/profile.yml')).not.toMatch(/^footer:/m)
+    expect(result.out).toContain('shows VitaCredit alongside your optional footer')
+    expect((await cli(['migrate', '--yes'], { cwd: root })).out).toContain('Nothing to write.')
+  })
+
+  it('leaves a layout of the project\'s own alone, and the footer with it, where its footer line is not the one create wrote', async () => {
+    const layout = OLD_LAYOUT.replace('text-neutral-400', 'text-neutral-500')
+    const root = await project({
+      'content/profile.yml': withFooter('Built with [vitakit](https://vitakit.anja.codes/).'),
+      'app/layouts/default.vue': layout,
+      'app/assets/css/main.css': OLD_STYLES,
+    })
+    const result = await cli(['migrate', '--yes'], { cwd: root })
+    expect(result.out).toContain('Nothing to write.')
+    expect(result.out).toContain('By hand: app/layouts/default.vue has a custom footer')
+    expect(await read(root, 'app/layouts/default.vue')).toBe(layout)
+    expect(await read(root, 'app/assets/css/main.css')).toBe(OLD_STYLES)
+    expect(await read(root, 'content/profile.yml')).toContain('footer: Built with [vitakit](https://vitakit.anja.codes/).')
+  })
+
+  it.each(['name: Jane Doe\n', withFooter('Last updated in *December*.')])('offers an explicit credit without changing the user’s text or Nuxt settings (%s)', async (profile) => {
+    const root = await project({ 'content/profile.yml': profile })
+    const config = await read(root, 'nuxt.config.ts')
+    const dry = await cli(['migrate', '--dry-run'], { cwd: root })
+    expect(dry.out).toContain('+ credit: true')
+    expect(dry.out).toContain('credit: false')
+    expect(await read(root, 'content/profile.yml')).toBe(profile)
+    const result = await cli(['migrate', '--yes'], { cwd: root })
+    expect(result.code, result.err).toBe(0)
+    expect(await read(root, 'nuxt.config.ts')).toBe(config)
+    expect(await read(root, 'content/profile.yml')).toBe(`${profile}\n${NEW_SETTING}\n`)
+    expect((await cli(['migrate', '--yes'], { cwd: root })).out).toContain('Nothing to write.')
+  })
+
+  it.each([true, false])('respects credit: %s including in a legacy layout', async (credit) => {
+    const profile = `name: Jane Doe\ncredit: ${credit}\nfooter: Last updated today.\n`
+    const root = await project({ 'content/profile.yml': profile, 'app/layouts/default.vue': OLD_LAYOUT })
+    expect((await cli(['migrate', '--yes'], { cwd: root })).out).toContain('Nothing to write.')
+    expect(await read(root, 'content/profile.yml')).toBe(profile)
+    expect(await read(root, 'app/layouts/default.vue')).toBe(OLD_LAYOUT)
+  })
+
+  it('does not partially migrate an unfamiliar profile', async () => {
+    const profile = '{ name: Jane Doe, footer: Custom }\n'
+    const root = await project({ 'content/profile.yml': profile, 'app/layouts/default.vue': OLD_LAYOUT })
+    expect((await cli(['migrate', '--yes'], { cwd: root })).out).toContain('By hand: check content/profile.yml')
+    expect(await read(root, 'content/profile.yml')).toBe(profile)
+    expect(await read(root, 'app/layouts/default.vue')).toBe(OLD_LAYOUT)
   })
 })

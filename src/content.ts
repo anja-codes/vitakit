@@ -32,7 +32,7 @@ export interface LoadContentOptions {
   target?: 'website' | 'pdf'
 }
 
-const FALLBACK_PROFILE: Profile = { name: 'Your Name', links: [], nav: [], footerHtml: '' }
+const FALLBACK_PROFILE: Profile = { name: 'Your Name', links: [], nav: [], footerHtml: '', credit: false }
 
 async function loadYaml(file: string, where: string): Promise<unknown> {
   const raw = await readFile(file, 'utf8').catch(() => fail(where, 'missing'))

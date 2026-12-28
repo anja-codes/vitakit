@@ -152,6 +152,21 @@
   @apply font-display text-lg font-semibold;
 }
 
+/* vitakit's credit: "Built with vitakit", and the fox, in the colour of the
+   text, leaping back over "vitakit". The credit is one line of text, so it
+   lines up with text beside it; the fox stands at its end, on the baseline,
+   and leaps up out of the line, into the room the layout leaves above it. */
+.vita-credit {
+  @apply relative inline-block;
+  padding-right: 2em;
+}
+.vita-credit__logo {
+  @apply absolute right-0 -scale-x-100;
+  bottom: 0.2em;
+  width: 3.6em;
+  height: 2.2em;
+}
+
 /* Who you are, at the top of the home page. */
 .vita-profile {
   @apply flex flex-wrap items-start gap-6 sm:flex-nowrap;

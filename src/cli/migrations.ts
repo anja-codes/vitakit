@@ -17,6 +17,7 @@ import { renamePublicationsSettings } from '../edit/typescript'
 import { publicationsElements, type PublicationsElement } from '../edit/vue'
 import { findPdfPlacements, stripComment } from '../placements'
 import { LISTS_FILE, LISTS_HEADER } from '../publication-lists'
+import { STYLESHEET, themeOf } from '../design'
 import type { Workspace } from './plan'
 
 export interface MigrationNotes {
@@ -310,6 +311,94 @@ export async function migrateSectionComponents(root: string, ws: Workspace, note
       notes.after.push(`${file} casts entries to types of its own (as …). They still work, but its entries are typed by their schema now; the casts can go, and fields read as written, e.g. entry.<group>.<field>.`)
     }
   }
+}
+
+/** The footer `create` wrote before vitakit's credit was a component, with its comment. */
+const FOOTER_COMMENT = '# Inline Markdown, shown quietly at the bottom of every page.'
+const CREDIT_FOOTERS = [
+  'Built with [vitakit](https://github.com/anja-codes/vitakit).',
+  'Built with [vitakit](https://vitakit.anja.codes/).',
+]
+/** The line of the layout `create` wrote (0.2 to 0.5) that shows the footer, and what replaces it. */
+const FOOTER_LINE = '<VitaMarkdown class="ml-auto text-xs text-neutral-400" :html="profile.footerHtml" />'
+const CREDIT_LINE = '<VitaCredit class="ml-auto text-xs text-neutral-400" />'
+
+/** The credit's rules, as every theme has them; for a stylesheet of the project's own. */
+export const CREDIT_CSS = `.vita-credit {
+  @apply relative inline-block;
+  padding-right: 2em;
+}
+.vita-credit__logo {
+  @apply absolute right-0 -scale-x-100;
+  bottom: 0.2em;
+  width: 3.6em;
+  height: 2.2em;
+}`
+
+const CREDIT_SETTING = '# Show the fox and “Built with vitakit”. Set to false to hide it.'
+
+/** Edit only the original credit's YAML range, not a whole re-serialized profile.
+ * In particular, a folded or quoted scalar can span more than one line. */
+function profileWithCredit(source: string): string | undefined {
+  const doc = parseDocument(source)
+  if (doc.errors.length || !isMap(doc.contents) || doc.contents.flow) return
+  if (doc.has('credit')) return source
+  const newline = source.includes('\r\n') ? '\r\n' : '\n'
+  const setting = `${CREDIT_SETTING}${newline}credit: true`
+  const pair = doc.contents.items.find(item => isScalar(item.key) && item.key.value === 'footer')
+  const footer = doc.get('footer')
+  let result: string
+  if (typeof footer === 'string' && CREDIT_FOOTERS.includes(footer.trim())) {
+    if (!pair || !isScalar(pair.key) || !isScalar(pair.value) || !pair.key.range || !pair.value.range
+      || pair.value.anchor || pair.value.commentBefore || pair.value.comment) return
+    let start = pair.key.range[0]
+    if (start && source[start - 1] !== '\n') return
+    const oldComment = FOOTER_COMMENT + newline
+    if (source.slice(0, start).endsWith(oldComment)) start -= oldComment.length
+    const end = pair.value.range[1]
+    result = source.slice(0, start) + setting + (source[end - 1] === '\n' ? newline : '') + source.slice(end)
+  } else {
+    result = source + (source.endsWith('\n') ? '' : newline) + newline + setting + newline
+  }
+  const updated = parseDocument(result)
+  if (!updated.errors.length && updated.get('credit') === true) return result
+}
+
+/** Old projects stay unbranded until they explicitly run migrate. Plan all
+ * related edits together or leave an unfamiliar profile or layout alone. */
+export async function migrateFooterCredit(root: string, ws: Workspace, notes: MigrationNotes): Promise<void> {
+  const profilePath = ['content/profile.yml', 'content/profile.yaml'].find(path => ws.exists(path))
+  if (!profilePath) return
+  const profile = (await ws.read(profilePath))!
+  const updated = profileWithCredit(profile)
+  if (updated === profile) return
+  if (!updated) {
+    notes.after.push(`By hand: check ${profilePath} before adding credit: true. Remove the old “Built with vitakit” line if present.`)
+    return
+  }
+
+  const layoutPath = 'app/layouts/default.vue'
+  const layout = await ws.read(layoutPath)
+  if (layout !== undefined && !layout.includes('<VitaCredit')) {
+    const lines = layout.split('\n')
+    const at = lines.findIndex(line => line.trim() === FOOTER_LINE)
+    if (at === -1) {
+      notes.after.push(`By hand: ${layoutPath} has a custom footer. To show the fox, add <VitaCredit /> there and credit: true in ${profilePath}, removing any old credit text.`)
+      return
+    }
+    // Leave room for the author's footer, even if they only add it later.
+    const line = lines[at]!
+    lines.splice(at, 1, line.replace('<VitaMarkdown ', '<VitaMarkdown v-if="profile.footerHtml" '), line.replace(FOOTER_LINE, CREDIT_LINE))
+    await ws.edit(layoutPath, lines.join('\n'), 'shows VitaCredit alongside your optional footer')
+    const theme = await themeOf(root)
+    const stylesheet = await ws.read(STYLESHEET)
+    if (theme.kind === 'own' && stylesheet !== undefined && !stylesheet.includes('.vita-credit')) {
+      const css = `${stylesheet.trimEnd()}\n\n/* vitakit's credit in the footer: the fox leaping back over "vitakit"; added\n   by \`vitakit migrate\`, as vitakit's themes have it. */\n${CREDIT_CSS}\n`
+      await ws.edit(STYLESHEET, css, "the rules for vitakit's credit, as its themes have them")
+    }
+  }
+  await ws.edit(profilePath, updated, 'shows the fox and “Built with vitakit” (credit: true)')
+  notes.before.push(`To hide the credit, set credit: false in ${profilePath}. Your own footer text is independent.`)
 }
 
 /** Before designs, the class looked like Plain. Name it in the shared preamble

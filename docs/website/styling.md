@@ -85,6 +85,7 @@ below the import:
 | `vita-profile`, `vita-profile__avatar`, `vita-profile__name`, `vita-profile__role` (with `vita-profile__title`, `vita-profile__separator`, `vita-profile__affiliation`), `vita-profile__email` | who you are, at the top of the home page |
 | `vita-socials`, `vita-socials__link`, `vita-socials__name` | the profile's links as icons; the names are only for screen readers unless you show them |
 | `vita-icon` | an icon, in the colour and at the size of its text |
+| `vita-credit`, `vita-credit__logo`, `vita-credit__text` | vitakit's credit in the footer: the fox, and "Built with vitakit" |
 | `vita-site-name` | the site's name in the layout: its header and its menu |
 | `vita-header` | the layout's header, e.g. `.vita-header .vita-socials__link` for the links in it |
 | `vita-layout-classic`, `vita-layout-centered` | the whole page, in that layout: what to arrange differently in it |

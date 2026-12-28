@@ -30,6 +30,7 @@ Fields of formatted text arrive as `{ text, html }`: `text` is the source,
 | `VitaDate` | a date or range, formatted as in the PDF; `value`, optional `locale` and `presentLabel` |
 | `VitaProfile` | who you are: portrait, name, title and affiliation, email; the default slot goes below them |
 | `VitaSocials` | the profile's [links](../content/profile-and-pages.md#links) as icons, named for screen readers; optional `links` |
+| `VitaCredit` | vitakit's credit, the fox and "Built with vitakit"; shown when `credit: true` in `content/profile.yml` |
 | `VitaIcon` | one icon, as `icon`: `{ name: 'github' }` of vitakit's, or `{ src: '/icons/x.svg' }` of your own |
 | `VitaLinks` | a row of links as text, such as `profile.links` |
 | `VitaMarkdown` | trusted, compiled HTML of a page, as `html` |

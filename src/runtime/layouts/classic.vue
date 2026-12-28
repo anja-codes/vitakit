@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * The layout "classic": the name and the menu in a header, the page below,
- * a footer with the profile's links as icons; on small screens the menu opens
- * from the side.
+ * a footer with the profile's links as icons and vitakit's credit; on small
+ * screens the menu opens from the side.
  *
  * That first paragraph is what `vitakit theme` says of it. Used as the site's
  * default layout unless the project has its own
@@ -65,10 +65,15 @@ const { menuOpen, menuButton, closeButton, openMenu, closeMenu } = useMobileMenu
 
       <footer class="border-t border-pale">
         <!-- Centred on small screens; on wider ones, the credit goes to the right. -->
-        <div class="mx-auto flex max-w-content flex-wrap items-center justify-center gap-x-6 gap-y-3 px-4 py-6 text-center text-sm text-muted sm:justify-start sm:text-left">
+        <!-- Rows apart enough for the fox of vitakit's credit to leap into. -->
+        <div class="mx-auto flex max-w-content flex-wrap items-center justify-center gap-x-6 gap-y-5 px-4 py-6 text-center text-sm text-muted sm:justify-start sm:text-left">
           <p>&copy; {{ new Date().getFullYear() }} {{ profile.name }}</p>
           <VitaSocials class="justify-center sm:justify-start" />
-          <VitaMarkdown class="text-xs text-faint sm:ml-auto" :html="profile.footerHtml" />
+          <!-- Your footer from content/profile.yml, and vitakit's credit. -->
+          <div v-if="profile.footerHtml || profile.credit" class="flex flex-wrap items-end justify-center gap-x-4 gap-y-2 text-xs text-faint sm:ml-auto">
+            <VitaMarkdown v-if="profile.footerHtml" :html="profile.footerHtml" />
+            <VitaCredit />
+          </div>
         </div>
       </footer>
     </div>
