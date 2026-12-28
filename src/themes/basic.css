@@ -57,8 +57,10 @@
   /* The name, where it stands out: in the header and the profile. */
   --font-display: var(--font-sans);
 
-  /* The width of the header, the content and the footer. */
+  /* The width of the page, and of a header or footer as wide as it; and of
+     a header that spreads out further, such as centered's. */
   --container-content: 48rem;
+  --container-wide: 80rem;
 }
 
 /* Elements, in Tailwind's base layer: a utility on an element, such as
@@ -138,6 +140,11 @@
 }
 .vita-socials__name {
   @apply sr-only;
+}
+/* In a layout's header, in the header's colours: on its own background, the
+   page's would not show. */
+.vita-header .vita-socials__link {
+  @apply text-header-ink hover:opacity-70;
 }
 
 /* The site's name, in the layout: in its header and its menu. */

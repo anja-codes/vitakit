@@ -9,82 +9,21 @@
  * `app/layouts/default.vue`; `vitakit eject layout` writes this file there.
  * Colours and widths come from the theme's tokens only, so it fits any theme.
  */
-import { nextTick, onBeforeUnmount, onMounted, ref, useProfile, useRoute, watch } from '#imports'
+import { useMobileMenu, useProfile } from '#imports'
 
 const profile = useProfile()
-const route = useRoute()
-
-// Mobile menu (below the `lg` breakpoint, i.e. md and smaller screens).
-const menuOpen = ref(false)
-const menuButton = ref<HTMLButtonElement | null>(null)
-const closeButton = ref<HTMLButtonElement | null>(null)
-
-function openMenu() {
-  menuOpen.value = true
-}
-
-function closeMenu() {
-  menuOpen.value = false
-}
-
-// Close after navigating, so the new page is visible.
-watch(() => route.fullPath, closeMenu)
-
-function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') closeMenu()
-}
-
-// Lock page scrolling while the menu is open, and move focus into the
-// panel (and back to the toggle when it closes).
-watch(menuOpen, async (open) => {
-  if (!import.meta.client) return
-  const root = document.documentElement
-  if (open) {
-    // Keep the layout from shifting when the scrollbar disappears.
-    const scrollbar = window.innerWidth - root.clientWidth
-    root.style.overflow = 'hidden'
-    if (scrollbar > 0) root.style.paddingRight = `${scrollbar}px`
-    document.addEventListener('keydown', onKeydown)
-    await nextTick()
-    closeButton.value?.focus()
-  } else {
-    unlockPage()
-    menuButton.value?.focus()
-  }
-})
-
-function unlockPage() {
-  const root = document.documentElement
-  root.style.overflow = ''
-  root.style.paddingRight = ''
-  document.removeEventListener('keydown', onKeydown)
-}
-
-// Close the menu if the window grows past the mobile breakpoint.
-let desktopQuery: MediaQueryList | undefined
-function onBreakpointChange(event: MediaQueryListEvent) {
-  if (event.matches) closeMenu()
-}
-
-onMounted(() => {
-  desktopQuery = window.matchMedia('(min-width: 64rem)')
-  desktopQuery.addEventListener('change', onBreakpointChange)
-})
-
-onBeforeUnmount(() => {
-  desktopQuery?.removeEventListener('change', onBreakpointChange)
-  unlockPage()
-})
+// The menu on small screens: open, closed, and focus and scrolling around it.
+const { menuOpen, menuButton, closeButton, openMenu, closeMenu } = useMobileMenu()
 </script>
 
 <template>
-  <div>
+  <div class="vita-layout-classic">
     <!-- `inert` keeps the page behind the open menu from being focused or clicked. -->
     <div class="min-h-screen flex flex-col" :inert="menuOpen">
       <!-- Shows problems while developing; a build fails on them instead. -->
       <VitaIssues />
 
-      <header class="border-b border-pale bg-header text-header-ink">
+      <header class="vita-header border-b border-pale bg-header text-header-ink">
         <div class="mx-auto flex max-w-content items-center gap-x-6 px-4 py-6">
           <NuxtLink to="/" class="vita-site-name text-header-ink no-underline">
             {{ profile.name }}

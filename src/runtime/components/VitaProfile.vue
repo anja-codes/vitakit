@@ -24,13 +24,15 @@ const profile = useProfile()
       <h1 class="vita-profile__name">
         {{ profile.name }}
       </h1>
+      <!-- One line, "position · affiliation"; each part its own element, so that
+           a layout can set them on two lines (centered does). -->
       <p v-if="profile.title || profile.affiliation" class="vita-profile__role">
-        {{ profile.title }}
-        <template v-if="profile.title && profile.affiliation"> · </template>
-        <template v-if="profile.affiliation">
+        <span v-if="profile.title" class="vita-profile__title">{{ profile.title }}</span>
+        <span v-if="profile.title && profile.affiliation" class="vita-profile__separator"> · </span>
+        <span v-if="profile.affiliation" class="vita-profile__affiliation">
           <a v-if="profile.affiliation.url" :href="profile.affiliation.url">{{ profile.affiliation.label }}</a>
           <template v-else>{{ profile.affiliation.label }}</template>
-        </template>
+        </span>
       </p>
       <p v-if="profile.email" class="vita-profile__email">
         <a :href="`mailto:${profile.email}`">{{ profile.email }}</a>

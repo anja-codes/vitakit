@@ -23,10 +23,11 @@ Your position: (Postdoctoral Researcher)
 Affiliation: (Department of Mathematics, University of Graz)
 Email: (you@example.org) lena.berger@uni-graz.at
 Theme — basic, tundra: (basic)
+Layout — classic, centered: (classic)
 ```
 
-The theme is how the site looks; she keeps `basic` for now.
-`vitakit theme use tundra` switches at any time, and
+The theme is how the site looks, the layout where things are; she keeps the
+first of each for now. `vitakit theme use` switches either at any time, and
 [styling](../../website/styling.md#themes) shows each one.
 
 For the deployment target, choose **decide later** if you are not sure: you can

@@ -16,7 +16,7 @@ export const PACKAGE_MANAGERS = ['pnpm', 'npm']
  * package, which is not installed yet when a project is created.
  */
 export const THEMES = ['basic', 'tundra']
-export const LAYOUTS = ['classic']
+export const LAYOUTS = ['classic', 'centered']
 
 /**
  * Ask for one of `names` until the answer is one of them; the first is the

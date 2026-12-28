@@ -28,6 +28,15 @@ notes are on [GitHub](https://github.com/anja-codes/vitakit/releases).
   uses; `vitakit theme use tundra` and `vitakit theme use --layout classic`
   switch, showing the change first. The creator takes `--theme` and
   `--layout`, and asks for a theme. See [theme](./cli/theme.md).
+- A second layout, `centered`: the name in the middle of the header, the
+  menu to its left and the profile's links as icons to its right, the
+  profile centred with the portrait beside a large name and position and
+  affiliation on a line each, and a centred footer. Its header is as wide as
+  `--container-wide` (80rem), a token every theme defines; the page below
+  is as wide as in `classic`. `vitakit theme use --layout centered` uses it.
+  See [layouts](./website/styling.md#layouts).
+- The menu for small screens gives focus back to its button when it closes,
+  as it was meant to; it stayed on the page behind instead.
 - The `classic` layout's menu shows the current page in bold, in the header
   as it already did in the menu for small screens.
 - Every button shows the pointer cursor, such as the button that opens the

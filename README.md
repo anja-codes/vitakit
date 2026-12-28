@@ -44,7 +44,8 @@ cv-tex/<document>.tex   which sections and lists each PDF shows; cv-tex/<documen
 - **Private stays private.** Entries marked `cv` or `private` never reach the
   website, and `pnpm check` verifies that none did.
 - **Themes and layouts.** A theme is how the site looks — `basic` or
-  `tundra` — and a layout where things are; any theme works with any layout.
+  `tundra` — and a layout where things are — `classic` or `centered`; any
+  theme works with any layout.
   Change either with `vitakit theme use`, restyle a theme below its import with
   your own tokens and rules, or take it over with `vitakit eject`. Fonts and
   icons come with vitakit: the site fetches nothing from font or icon services.
@@ -86,7 +87,7 @@ layouts in [`src/runtime/layouts`](./src/runtime/layouts); a new one is
 picked up without changing the workflow. The bundled fonts and icons are
 written by `pnpm fonts` and `pnpm icons`, and `pnpm check` keeps them current.
 
-Not yet implemented: cover-letter helpers (`\vitacount`, `\vitafirst`), a
-second layout, and a Typst target.
+Not yet implemented: cover-letter helpers (`\vitacount`, `\vitafirst`) and a
+Typst target.
 
 MIT

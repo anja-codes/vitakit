@@ -381,7 +381,7 @@ describe('a theme and a layout', () => {
 
   it('must exist', async () => {
     await expect(created({ theme: 'glacier' })).rejects.toThrow('There is no theme "glacier"; the themes are basic, tundra')
-    await expect(created({ layout: 'sidebar' })).rejects.toThrow('There is no layout "sidebar"; the layouts are classic')
+    await expect(created({ layout: 'sidebar' })).rejects.toThrow('There is no layout "sidebar"; the layouts are classic, centered')
   })
 
   it('are options of the creator, which refuses names it does not know before writing anything', async () => {

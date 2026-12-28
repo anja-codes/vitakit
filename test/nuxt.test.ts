@@ -178,7 +178,7 @@ describe('the layout', () => {
     const app = await setup({ dev: false, options: { layout: 'classic' } })
     expect((await app.layouts()).default!.file).toBe(PACKAGED)
     await expect(setup({ dev: false, options: { layout: 'clasic' } }))
-      .rejects.toThrow('nuxt.config.ts: vitakit.layout: there is no layout "clasic"; the layouts are "classic"')
+      .rejects.toThrow('nuxt.config.ts: vitakit.layout: there is no layout "clasic"; the layouts are "centered", "classic"')
   })
 
   it('is "classic" meanwhile when vitakit.layout names none while developing, and the banner says so, after content reloads too', async () => {
@@ -187,7 +187,7 @@ describe('the layout', () => {
     expect((await app.layouts()).default!.file).toBe(PACKAGED)
 
     const written = () => JSON.parse(mocks.addTemplate.mock.calls[0]![0].getContents().replace(/^export default /, '')) as { issues: unknown[] }
-    const issue = { where: 'nuxt.config.ts', message: 'vitakit.layout: there is no layout "clasic"; the layouts are "classic". Until then, the site uses "classic".' }
+    const issue = { where: 'nuxt.config.ts', message: 'vitakit.layout: there is no layout "clasic"; the layouts are "centered", "classic". Until then, the site uses "classic".' }
     expect(written().issues).toEqual([issue])
     expect(error).toHaveBeenCalledWith(expect.stringContaining('[vitakit] 1 problem(s):\n  nuxt.config.ts: vitakit.layout: there is no layout "clasic"'))
 

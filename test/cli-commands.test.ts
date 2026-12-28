@@ -332,7 +332,7 @@ describe('theme and layout', () => {
     const result = await cli(['validate'], { cwd: root })
     expect(result.code).toBe(1)
     expect(result.out).toMatch(/app\/assets\/css\/main\.css\n\s+there is no theme "bsaic"; the themes are "basic", "tundra"/)
-    expect(result.out).toMatch(/nuxt\.config\.ts\n\s+vitakit\.layout: there is no layout "clasic"; the layouts are "classic"/)
+    expect(result.out).toMatch(/nuxt\.config\.ts\n\s+vitakit\.layout: there is no layout "clasic"; the layouts are "centered", "classic"/)
   })
 
   it('eject theme copies the theme next to main.css and imports the copy instead', async () => {
@@ -424,7 +424,7 @@ describe('theme', () => {
 
   it.each([
     [['theme', 'use', 'glacier'], 1, 'there is no theme "glacier"; the themes are "basic", "tundra"'],
-    [['theme', 'use', '--layout', 'sidebar'], 1, 'there is no layout "sidebar"; the layouts are "classic"'],
+    [['theme', 'use', '--layout', 'sidebar'], 1, 'there is no layout "sidebar"; the layouts are "centered", "classic"'],
     [['theme', 'use'], 2, 'which theme, or which layout?'],
     [['theme', 'tundra'], 2, 'unknown action "tundra"; did you mean `theme use tundra`?'],
     [['theme', '--layout', 'classic'], 2, '--layout goes with `use`'],
