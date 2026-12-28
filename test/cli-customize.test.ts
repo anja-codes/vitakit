@@ -35,6 +35,31 @@ async function renderComponent(root: string, file: string, props: Record<string,
   return html.replace(/<!--[\s\S]*?-->/g, '')
 }
 
+describe('nested fields', () => {
+  it('explains and displays a co-supervisor once, skipping entries without the field or the whole thesis', async () => {
+    const root = await project()
+    const field = 'thesis.coSupervisor'
+    const result = await cli(['add', 'field', 'education', field, '--type', 'link', '--yes'], { cwd: root })
+    expect(result.code, result.err).toBe(0)
+    const data = await read(root, 'content/education.yml')
+    await writeFile(join(root, 'content/education.yml'), data.replace('  thesis:', '  thesis:\n    coSupervisor: { name: Mira Linden, url: https://example.org/mira }'))
+    const explanation = await cli(['explain', 'education', '--field', field], { cwd: root })
+    expect(explanation.out).toContain('entry.thesis?.coSupervisor')
+    expect(explanation.out).toContain('item.thesis?.coSupervisor')
+    const customize = await cli(['customize', 'education', '--web', '--pdf', '--field', field, '--yes'], { cwd: root })
+    expect(customize.code, customize.err).toBe(0)
+    const html = await renderComponent(root, 'app/components/EducationSection.vue', { id: 'education' })
+    expect(html).toContain('<a href="https://example.org/mira">Mira Linden</a>')
+    const content = await loadContent(root, { strict: true, target: 'pdf' })
+    const tex = await renderSection('education', content.sections.education!, documentSchema.parse({}), join(root, 'cv-tex/templates'))
+    for (const output of [html, tex]) {
+      expect(output).toContain('BSc in Technical Mathematics')
+      expect(output.match(/Co-supervisor:/g)).toHaveLength(1)
+      expect(output).toContain('Mira Linden')
+    }
+  })
+})
+
 describe('customize --web', () => {
   it('wraps VitaSection with a note line per field, and uses it wherever the section is shown', async () => {
     const root = await withEvaluation()

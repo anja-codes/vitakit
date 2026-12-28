@@ -6,7 +6,7 @@ import { parse as parseYaml } from 'yaml'
 import type { z } from 'zod'
 import type { FieldDescription, FieldType } from '../fields'
 import type { Inventory, SectionInventory } from '../inventory'
-import { addSchemaField, ensurePackageImports, propertyKey } from '../edit/typescript'
+import { addSchemaField, ensurePackageImports, propertyKey, recognizeSchema } from '../edit/typescript'
 import { addPublicationsToDocument, addSectionToDocument, vitapublicationsLine, vitasectionLine } from '../edit/tex'
 import { addPublicationsToPage, addSectionToPage, publicationsElementSource, sectionElementSource } from '../edit/vue'
 import { addNavItem, yamlScalar } from '../edit/yaml'
@@ -36,7 +36,7 @@ const EXAMPLES: Record<FieldType, string> = {
   'yes-no': 'true',
   'date': '2025-03',
   'web-address': 'https://example.org',
-  'link': '{ name: University of Graz, url: https://uni-graz.at }',
+  'link': '{ name: Mira Linden, url: https://example.org/mira }',
   'choice': '',
   'group': '',
   'custom': '',
@@ -204,19 +204,41 @@ export function extensionModule(id: string, fields: { name: string, code: string
 export async function planAddField(ws: Workspace, section: SectionInventory, name: string, spec: FieldSpec): Promise<'created' | 'edited' | 'pasted'> {
   const { code, imports } = fieldCode(spec)
   const path = `schemas/${section.id}.ts`
-  if (section.schema.origin === 'built-in') {
-    ws.create(path, extensionModule(section.id, [{ name, code }], imports), `keeps vitakit's ${section.id} fields, adds ${name}`, { show: true })
+  const parents = name.split('.')
+  const leaf = parents.pop()!
+  const builtin = section.schema.origin === 'built-in'
+  const source = builtin ? undefined : await ws.read(path)
+
+  // A built-in group inherited by extendSection is not in the file yet.
+  // Extend it rather than copying its members or replacing their constraints.
+  // Once present, edit the literal shape just like a locally defined group.
+  let field = { name: leaf, code }
+  if (parents.length === 1) {
+    const group = parents[0]!
+    const schema = source ? recognizeSchema(source) : undefined
+    if (builtin || (schema?.ok && schema.value.base === section.id && !schema.value.fields.includes(group))) {
+      const optional = section.fields?.find(item => item.path === group)?.optional
+      const base = `schemas.${section.id}.element.shape.${group}`
+      field = {
+        name: group,
+        code: `${base}${optional ? '.unwrap()' : ''}.extend({\n    ${propertyKey(leaf)}: ${code},\n  })${optional ? '.optional()' : ''}`,
+      }
+      parents.pop()
+    }
+  }
+  if (builtin) {
+    if (parents.length) throw new CommandError(`cannot safely extend ${name} in the built-in schema`)
+    ws.create(path, extensionModule(section.id, [field], imports), `keeps vitakit's ${section.id} fields, adds ${name}`, { show: true })
     return 'created'
   }
-  const source = await ws.read(path)
   if (source === undefined) throw new CommandError(`${section.id} has no schema yet; \`vitakit add section ${section.id}\` drafts one`)
-  const added = addSchemaField(source, name, code)
+  const added = addSchemaField(source, field.name, field.code, parents)
   const imported = added.ok ? ensurePackageImports(added.value, imports) : added
   if (imported.ok) {
     await ws.edit(path, imported.value, `adds ${name}`)
     return 'edited'
   }
-  ws.paste(path, `${propertyKey(name)}: ${code},`, `cannot be changed safely (${imported.reason}); add this line among the fields, and import ${imports.join(', ')} from '@anja.codes/vitakit'`)
+  ws.paste(path, `${propertyKey(field.name)}: ${field.code},`, `cannot be changed safely (${imported.reason}); add this line among the fields${parents.length ? ` of ${parents.join('.')}` : ''}, and import ${imports.join(', ')} from '@anja.codes/vitakit'`)
   return 'pasted'
 }
 

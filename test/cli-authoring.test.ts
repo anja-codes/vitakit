@@ -168,6 +168,84 @@ describe('add field', () => {
     expect((await cli(['add', 'field', 'teaching', 'title', '--type', 'text'], { cwd: root })).out).toContain('already')
   })
 
+  it('extends an inherited group without replacing its optional parent or existing rules', async () => {
+    const root = await project()
+    const add = (name: string, ...args: string[]) => cli(['add', 'field', 'education', name, '--type', 'text', ...args], { cwd: root })
+    const preview = await add('thesis.coSupervisor', '--dry-run')
+    expect(preview.code, preview.err).toBe(0)
+    expect(existsSync(join(root, 'schemas/education.ts'))).toBe(false)
+    expect((await add('honours', '--yes')).code).toBe(0)
+    const first = await add('thesis.coSupervisor', '--yes')
+    expect(first.code, first.err).toBe(0)
+    expect(first.out).toContain('    thesis:\n      coSupervisor: Some text')
+    expect((await add('thesis.coSupervisor', '--yes')).out).toContain('already')
+    expect((await add('thesis.title', '--yes')).out).toContain('already')
+    expect((await add('thesis.award', '--yes')).code).toBe(0)
+    const file = join(root, 'content/education.yml')
+    const data = (await read(root, 'content/education.yml')).replace('  thesis:', '  honours: distinction\n  thesis:\n    coSupervisor: Ada\n    award: Gold')
+    await writeFile(file, data)
+    const content = await loadContent(root, { strict: true })
+    expect(content.sections.education).toContainEqual(expect.objectContaining({
+      honours: 'distinction', thesis: expect.objectContaining({ coSupervisor: 'Ada', award: 'Gold' }),
+    }))
+    await writeFile(file, data.replace('    title: Cutting down random trees\n', ''))
+    expect((await cli(['validate', 'education'], { cwd: root })).code).not.toBe(0)
+  })
+
+  it('edits the group in a copied schema and requires a field only where that group exists', async () => {
+    const root = await project()
+    expect((await cli(['customize', 'education', '--schema', '--copy', '--yes'], { cwd: root })).code).toBe(0)
+    const result = await cli(['add', 'field', 'education', 'thesis.pages', '--type', 'number', '--required', '--yes'], { cwd: root })
+    expect(result.code, result.err).toBe(0)
+    expect(result.out).toContain('Required inside thesis')
+    expect(await read(root, 'schemas/education.ts')).toContain('    pages: z.number(),\n  }).optional()')
+    expect((await cli(['validate', 'education'], { cwd: root })).code).not.toBe(0)
+    const data = await read(root, 'content/education.yml')
+    await writeFile(join(root, 'content/education.yml'), data.replaceAll('  thesis:', '  thesis:\n    pages: 100'))
+    expect((await cli(['validate', 'education'], { cwd: root })).code).toBe(0)
+  })
+
+  it('leaves externally defined groups alone and offers a line for the correct group', async () => {
+    const source = `import { section, z, text } from '@anja.codes/vitakit'\nconst details = z.object({ name: text })\nexport default section({ details })\n`
+    const root = await project({ 'schemas/grants.ts': source, 'content/grants.yml': '[]\n' })
+    const result = await cli(['add', 'field', 'grants', 'details.award', '--type', 'text', '--yes'], { cwd: root })
+    expect(result.out).toContain('among the fields of details')
+    expect(result.out).toContain('award: text.optional(),')
+    expect(await read(root, 'schemas/grants.ts')).toBe(source)
+  })
+
+  it('can edit deeper literal groups, but does not traverse a list', async () => {
+    const root = await project({
+      'schemas/grants.ts': `import { section, z, text } from '@anja.codes/vitakit'
+export default section({
+  details: z.object({ contact: z.strictObject({ name: text }).optional() }).optional(),
+  partners: z.array(z.object({ name: text })),
+})\n`,
+      'content/grants.yml': '[]\n',
+    })
+    const add = (path: string) => cli(['add', 'field', 'grants', path, '--type', 'text', '--yes'], { cwd: root })
+    expect((await add('partners.role')).err).toContain('list')
+    expect((await cli(['customize', 'grants', '--web', '--field', 'partners.name', '--yes'], { cwd: root })).code).toBe(1)
+    expect((await add('details.contact.office')).code).toBe(0)
+    expect(await read(root, 'schemas/grants.ts')).toContain('z.strictObject({ name: text, office: text.optional() })')
+    const result = await cli(['explain', 'grants', '--field', 'details.contact.office'], { cwd: root })
+    expect(result.out).toContain('entry.details?.contact?.office')
+    expect(result.out).toContain('item.details?.contact?.office')
+  })
+
+  it('rejects invalid paths before writing', async () => {
+    const root = await project()
+    for (const [name, message] of Object.entries({
+      'thesis..name': 'cannot be a field name', 'thesis.2x': 'cannot be a field name',
+      'degree.name': 'not a group', 'missing.name': 'no field missing', 'thesis.title.name': 'not a group',
+    })) {
+      const result = await cli(['add', 'field', 'education', name, '--type', 'text', '--yes'], { cwd: root })
+      expect(result.err).toContain(message)
+      expect(result.code).toBe(1)
+    }
+    expect(existsSync(join(root, 'schemas/education.ts'))).toBe(false)
+  })
+
   it('asks for what flags did not say', async () => {
     const root = await project()
     // type: 3 = number · several: no · required: no · write

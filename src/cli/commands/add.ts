@@ -215,7 +215,10 @@ async function addField(context: CommandContext, id: string, name: string, value
   const { describeSection, FIELD_TYPE_NAMES } = await import('../../fields')
   const prompt = await import('../prompt')
 
-  if (!/^[A-Za-z_][\w-]*$/.test(name)) throw new CommandError(`"${name}" cannot be a field name; use letters and digits, like evaluationScore`)
+  const parts = name.split('.')
+  if (parts.some(part => !/^[A-Za-z_][\w-]*$/.test(part) || part === '__proto__')) {
+    throw new CommandError(`"${name}" cannot be a field name; use a name like evaluationScore or thesis.coSupervisor`)
+  }
   if (name === 'visibility' || name === 'id') throw new CommandError(`"${name}" is a field every entry has already`)
 
   const inv = await inventory(root)
@@ -229,7 +232,17 @@ async function addField(context: CommandContext, id: string, name: string, value
   if (section.schema.sharedWith) {
     throw new CommandError(`${id} uses the schema of ${section.schema.sharedWith} (schemas/${id}.ts). Add the field there, for both: \`${run.bin('vitakit', `add field ${section.schema.sharedWith} ${name}`)}\``)
   }
-  const existing = section.fields?.find(field => field.path === name)
+  let fields = section.fields
+  const parents = parts.slice(0, -1)
+  for (let i = 0; i < parents.length; i++) {
+    const path = parents.slice(0, i + 1).join('.')
+    const parent = fields?.find(field => field.path === path)
+    if (!parent) throw new CommandError(`${id} has no field ${path}; choose an existing group (see \`${run.bin('vitakit', `explain ${id}`)}\`)`)
+    if (parent.several) throw new CommandError(`${path} is a list; adding fields inside lists is not supported`)
+    if (!parent.fields) throw new CommandError(`${path} is not a group of fields`)
+    fields = parent.fields
+  }
+  const existing = fields?.find(field => field.path === name)
   if (existing) {
     const { fieldSummary } = await import('../../fields')
     io.out(`${id} has a field ${name} already: ${fieldSummary(existing)}. Nothing to do.\n`)
@@ -250,17 +263,22 @@ async function addField(context: CommandContext, id: string, name: string, value
     choices = (await prompt.input(io, 'The allowed values, separated by commas')).split(',').map(choice => choice.trim()).filter(Boolean)
   }
   const several = values.several === true || (values.several === undefined && interactive && await prompt.confirm(io, 'Can an entry have several?', false))
-  const required = values.required === true || (values.required === undefined && interactive && await prompt.confirm(io, 'Should every entry have it?', false))
+  const group = parents.join('.')
+  const question = group ? `Should every ${group} have it?` : 'Should every entry have it?'
+  const required = values.required === true || (values.required === undefined && interactive && await prompt.confirm(io, question, false))
 
   const ws = new Workspace(root)
   const outcome = await authoring.planAddField(ws, section, name, { type, several, required, choices })
   const before: string[] = []
   const entries = section.entries ?? 0
-  if (required && entries) before.push(`Required: the ${entries} entries in ${section.where} need it before they are valid again.`)
+  if (required && group) before.push(`Required inside ${group}: add it wherever that group is present.`)
+  else if (required && entries) before.push(`Required: the ${entries} entries in ${section.where} need it before they are valid again.`)
   const example = authoring.exampleValue({ type, several, choices })
   const after = [
-    `Next: give entries in ${section.where} the new field, e.g.`,
-    `    ${name}: ${example}`,
+    group
+      ? `Next: in ${section.where}, add the new line under ${group}, keeping its other fields:`
+      : `Next: give entries in ${section.where} the new field, e.g.`,
+    ...parts.map((part, i) => `    ${'  '.repeat(i)}${part}:${i === parents.length ? ` ${example}` : ''}`),
     ...(outcome === 'pasted' ? [] : [`It is accepted now, not shown yet (${FIELD_TYPE_NAMES[type]}). To show it: \`${run.bin('vitakit', `customize ${id} --web --pdf --field ${name}`)}\``]),
   ]
   return finish(context, ws, values, { before, after })
@@ -483,6 +501,7 @@ each, after the section you choose.
 creates schemas/<section>.ts, which keeps all of vitakit's fields:
 
   ${run.bin('vitakit', 'add field teaching evaluation --type number')}
+  ${run.bin('vitakit', 'add field education thesis.coSupervisor --type link')}
   ${run.bin('vitakit', 'add field talks audience --type choice --choice school --choice public')}
 
 \`add page\` creates a website page that can show sections, with its text in
