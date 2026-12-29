@@ -45,6 +45,22 @@ jobs:
         env:
           VITAKIT_REQUIRE_TEX: '1'
 
+  preview:
+    name: Docs preview
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter ./examples/preview check
+        env:
+          NUXT_APP_BASE_URL: /vitakit/preview/
+
   example:
     name: Scaffolded example
     needs: package

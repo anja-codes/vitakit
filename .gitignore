@@ -15,3 +15,7 @@ examples/scaffolded/cv-tex/*.pdf
 # vitekit docs
 docs/.vitepress/cache
 docs/.vitepress/dist
+
+# Interactive example for the docs
+examples/preview/.nuxt
+examples/preview/.output

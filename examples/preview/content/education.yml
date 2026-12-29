@@ -1,0 +1,7 @@
+- date: { from: 2017, to: 2021 }
+  degree: PhD in Mathematics
+  institution: University of Northbridge
+  thesis: { title: The geometry of random trees, supervisor: Iris Berg }
+- date: { from: 2015, to: 2017 }
+  degree: MSc in Computer Science
+  institution: University of Northbridge

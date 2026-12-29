@@ -1,0 +1,4 @@
+all:
+  groupBy: status
+recent:
+  limit: 3
