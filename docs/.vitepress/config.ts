@@ -8,7 +8,10 @@ import { defineConfig, type DefaultTheme } from "vitepress";
 import { katex } from "@mdit/plugin-katex";
 import { transformerTwoslash } from "@shikijs/vitepress-twoslash";
 
-// The released version, shown in the nav; the docs are rebuilt when it changes.
+// Only the paired Pages build has another channel to switch to. On main,
+// package.json still names the previous release, not the docs being read.
+const dev = process.env.VITE_DOCS_CHANNEL === "dev";
+const stable = process.env.VITE_DOCS_CHANNEL === "stable";
 const { version } = JSON.parse(
   readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
 ) as { version: string };
@@ -109,7 +112,7 @@ function buildPreview(base: string) {
 }
 
 export default defineConfig({
-  title: "vitakit",
+  title: dev ? "vitakit (dev)" : "vitakit",
   description: "Structured CV data in, academic website and LaTeX CV out.",
   cleanUrls: true,
   buildEnd({ site, outDir }) {
@@ -124,13 +127,16 @@ export default defineConfig({
       },
     }],
   },
-  // Generated from an icon in assets/logo/ by `pnpm --filter ./docs favicons`.
-  head: [
-    ["link", { rel: "icon", href: "/favicon.ico", sizes: "32x32" }],
-    ["link", { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }],
-    ["link", { rel: "apple-touch-icon", href: "/apple-touch-icon.png" }],
-  ],
-  sitemap: { hostname: "https://vitakit.anja.codes" },
+  head: dev ? [["meta", { name: "robots", content: "noindex" }]] : [],
+  // VitePress does not apply the site base to icons in the document head.
+  transformHead({ siteData: { base } }) {
+    return [
+      ["link", { rel: "icon", href: `${base}favicon.ico`, sizes: "32x32" }],
+      ["link", { rel: "icon", href: `${base}favicon.svg`, type: "image/svg+xml" }],
+      ["link", { rel: "apple-touch-icon", href: `${base}apple-touch-icon.png` }],
+    ];
+  },
+  sitemap: dev ? undefined : { hostname: "https://vitakit.anja.codes" },
   // docs/README.md is the folder index on GitHub; the site has its own home.
   srcExclude: ["README.md"],
   // same heading IDs as GitHub, so #anchors work in both places
@@ -152,8 +158,12 @@ export default defineConfig({
       { text: "Website", link: "/website/", activeMatch: "^/website/" },
       { text: "PDF", link: "/pdf/", activeMatch: "^/pdf/" },
       {
-        text: `v${version}`,
+        text: dev ? "dev" : `v${version}`,
         items: [
+          // VitePress prefixes these with the current base. Leave its router
+          // when crossing between independent sites, including /vitakit/dev/.
+          ...(dev ? [{ text: `Stable (v${process.env.VITE_DOCS_STABLE})`, link: "/../", target: "_self" }] : []),
+          ...(stable ? [{ text: "Development (main)", link: "/dev/", target: "_self" }] : []),
           { text: "Changelog", link: "/changelog" },
           { text: "Updating vitakit", link: "/cli/migrating" },
           { text: "Releases on GitHub", link: "https://github.com/anja-codes/vitakit/releases" },

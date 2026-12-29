@@ -3,61 +3,64 @@ name: Docs
 on:
   push:
     branches: [main]
-    # Twoslash checks the snippets against the package's types, so changes to
-    # the package itself can break (and must rebuild) the docs too.
+  # The version bump lands before the packages are published. Rebuild once
+  # Release has finished, even when no further commits land on main.
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  pull_request:
     paths:
       - docs/**
       - examples/preview/**
-      - examples/scaffolded/app/pages/**
-      - src/**
-      - build.config.ts
-      - package.json
-      - pnpm-lock.yaml
-      - pnpm-workspace.yaml
       - .github/workflows/docs.yml
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  pages: read
 
-# One deployment at a time; a newer push supersedes a queued one, but a running
-# deployment is allowed to finish.
+# A PR can check both builds but must never displace a queued deployment.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.event.pull_request.number || 'deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
-    name: Build
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the published tag as well as main
+          persist-credentials: false
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
 
-      # Provides the site's base path: "/vitakit" on anja-codes.github.io,
-      # "" once a custom domain is configured.
       - id: pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
 
-      # Twoslash reads the package's types from dist/, so build it first.
-      - run: pnpm build
-      - run: pnpm --filter ./docs build --base "${{ steps.pages.outputs.base_path }}/"
+      - name: Build stable and development documentation
+        env:
+          # Exercise the non-root case in PRs without touching Pages.
+          BASE_PATH: ${{ github.event_name == 'pull_request' && '/vitakit' || steps.pages.outputs.base_path }}
+        run: bash docs/scripts/build-pages.sh "$RUNNER_TEMP/site" "$BASE_PATH"
 
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
         with:
-          path: docs/.vitepress/dist
+          path: ${{ runner.temp }}/site
 
   deploy:
-    name: Deploy
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

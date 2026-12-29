@@ -1,7 +1,11 @@
 # vitakit documentation
 
-Published at [vitakit.anja.codes](https://vitakit.anja.codes). Source of each
-part:
+[Stable](https://vitakit.anja.codes/) follows the version installed by default
+from npm. [Development](https://vitakit.anja.codes/dev/) follows `main` and
+may describe features that have not been released. Use the version menu to
+switch between the two sites.
+
+Source of each part:
 
 | | |
 |---|---|
@@ -27,3 +31,27 @@ using the same names and defaults as the CLI. After adding a design, run
 uses each theme's `--color-ink`, `--color-primary` and `--color-paper` for its
 swatch. For a custom layout thumbnail, optionally add an SVG path to `diagrams`
 in [DesignPicker.vue](../examples/preview/app/components/DesignPicker.vue).
+
+## Publishing the two channels
+
+The [Docs workflow](../.github/workflows/docs.yml) runs on pushes to `main`
+and again after the Release workflow succeeds. It builds the Git tag matching
+both npm `latest` versions in a temporary worktree, then builds `main` under
+`/dev/`. GitHub Pages receives **one artifact**. If the versions disagree or
+either build fails, the existing site stays online. Rerun Docs on `main`
+after resolving the problem. A GitHub Release is not required.
+
+Each build uses its own lockfile, package types and local search index. Only
+stable publishes a sitemap. The live preview belongs to its channel: for
+example, `/dev/preview/` shows the designs on `main`. Releases before the
+preview was introduced have no preview.
+
+To check the deployment locally, from a checkout with the release tags:
+
+```sh
+bash docs/scripts/build-pages.sh "$(mktemp -d)/site"
+```
+
+Use a fresh absolute output directory. An optional second argument such as
+`/vitakit` simulates a project site. The current checkout stands in for `main`;
+this command does not deploy anything.
