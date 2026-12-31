@@ -12,12 +12,33 @@ fi
 
 # A pushed tag can still be building (or have failed); a GitHub Release is
 # optional. Only promote versions that both default npm installs deliver.
-version=$(npm view @anja.codes/vitakit dist-tags.latest --workspaces=false)
-creator=$(npm view @anja.codes/create-vitakit dist-tags.latest --workspaces=false)
-if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || $version != "$creator" ]]; then
-  echo "No common stable npm release: vitakit=$version, create-vitakit=$creator" >&2
-  exit 1
+# Immediately after publishing, both lookups can still agree on the OLD
+# version. Wait for the triggering stable tag, not main's package.json.
+# Prereleases publish under `next` and must not move stable.
+expected=
+attempts=1
+if [[ ${RELEASE_TAG:-} =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  expected=${RELEASE_TAG#v}
+  attempts=16
 fi
+
+latest() {
+  npm view "@anja.codes/$1" dist-tags.latest --workspaces=false --prefer-online --fetch-retries=0 --fetch-timeout=10000
+}
+
+for ((i = 1; i <= attempts; i++)); do
+  version=$(latest vitakit) || version=unavailable
+  creator=$(latest create-vitakit) || creator=unavailable
+  if [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $version == "$creator" && ( -z $expected || $version == "$expected" ) ]]; then
+    break
+  fi
+  echo "npm latest ($i/$attempts): vitakit=$version, create-vitakit=$creator; expected ${expected:-a common stable version}" >&2
+  if (( i == attempts )); then
+    echo "Not deploying. Rerun Docs on main once both npm versions are current." >&2
+    exit 1
+  fi
+  sleep 20
+done
 
 release=$(mktemp -d)
 git worktree add --detach "$release" "refs/tags/v$version"

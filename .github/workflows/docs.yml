@@ -45,6 +45,8 @@ jobs:
 
       - name: Build stable and development documentation
         env:
+          # For a tag push, head_branch is the tag (e.g. v0.6.0), not main.
+          RELEASE_TAG: ${{ github.event.workflow_run.head_branch }}
           # Exercise the non-root case in PRs without touching Pages.
           BASE_PATH: ${{ github.event_name == 'pull_request' && '/vitakit' || steps.pages.outputs.base_path }}
         run: bash docs/scripts/build-pages.sh "$RUNNER_TEMP/site" "$BASE_PATH"

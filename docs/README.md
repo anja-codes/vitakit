@@ -37,9 +37,12 @@ in [DesignPicker.vue](../examples/preview/app/components/DesignPicker.vue).
 The [Docs workflow](../.github/workflows/docs.yml) runs on pushes to `main`
 and again after the Release workflow succeeds. It builds the Git tag matching
 both npm `latest` versions in a temporary worktree, then builds `main` under
-`/dev/`. GitHub Pages receives **one artifact**. If the versions disagree or
-either build fails, the existing site stays online. Rerun Docs on `main`
-after resolving the problem. A GitHub Release is not required.
+`/dev/`. GitHub Pages receives **one artifact**. A GitHub Release is not required.
+
+After a stable release, Docs waits for both npm `latest` tags to match the
+release (up to 16 checks, 20 seconds apart). Prereleases use `next` and do
+not change stable. If the checks or either build fail, the existing site stays
+online. Rerun Docs on `main` once both npm versions are current.
 
 Each build uses its own lockfile, package types and local search index. Only
 stable publishes a sitemap. The live preview belongs to its channel: for
